@@ -73,7 +73,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -687,12 +688,10 @@ fun Bogaslujbovyia(
     val data = remember { findCaliandarToDay(false) }
     val bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
         SheetState(
-            skipHiddenState = false,
-            skipPartiallyExpanded = true,
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             positionalThreshold = { 0f },
-            velocityThreshold = { 0f },
-            initialValue = SheetValue.Hidden
-        )
+            velocityThreshold = { 0f })
     )
     var power by remember { mutableLongStateOf(Calendar.getInstance().timeInMillis) }
     LaunchedEffect(power, viewModel.autoScrollSensor) {
@@ -1576,7 +1575,7 @@ fun Bogaslujbovyia(
                         if (!iskniga) {
                             if (showDropdown) {
                                 ModalBottomSheet(
-                                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                                    sheetState = rememberBottomSheetState(SheetValue.Hidden),
                                     scrimColor = Color.Transparent,
                                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                     properties = ModalBottomSheetProperties(isAppearanceLightStatusBars = false, isAppearanceLightNavigationBars = false),
@@ -1594,16 +1593,15 @@ fun Bogaslujbovyia(
                                             color = MaterialTheme.colorScheme.secondary,
                                             fontSize = Settings.fontInterface.sp
                                         )
-                                        Slider(
-                                            modifier = Modifier.padding(10.dp),
-                                            valueRange = 18f..58f,
+                                        Slider(state = rememberSliderState(
                                             value = fontSize,
-                                            onValueChange = {
-                                                k.edit {
-                                                    putFloat("font_biblia", it)
-                                                }
-                                                fontSize = it
-                                            }, colors = SliderDefaults.colors(inactiveTrackColor = Divider)
+                                            trackRange = 18f..58f
+                                        ), onValueChange = {
+                                            k.edit {
+                                                putFloat("font_biblia", it)
+                                            }
+                                            fontSize = it
+                                        }, modifier = Modifier.padding(10.dp), colors = SliderDefaults.colors(inactiveTrackColor = Divider)
                                         )
                                     }
                                 }

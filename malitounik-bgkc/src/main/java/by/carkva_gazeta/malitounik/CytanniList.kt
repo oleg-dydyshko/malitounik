@@ -65,6 +65,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -1506,13 +1507,12 @@ fun CytanniList(
                         Text(
                             stringResource(R.string.menu_font_size_app), modifier = Modifier.padding(start = 10.dp, top = 10.dp), fontStyle = FontStyle.Italic, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.secondary, fontSize = Settings.fontInterface.sp
                         )
-                        Slider(
-                            modifier = Modifier.padding(horizontal = 10.dp), valueRange = 18f..58f, value = fontSize, onValueChange = {
-                                k.edit {
-                                    putFloat("font_biblia", it)
-                                }
-                                fontSize = it
-                            }, colors = SliderDefaults.colors(inactiveTrackColor = Divider)
+                        Slider(state = rememberSliderState(value = fontSize, trackRange = 18f..58f), onValueChange = {
+                            k.edit {
+                                putFloat("font_biblia", it)
+                            }
+                            fontSize = it
+                        }, modifier = Modifier.padding(horizontal = 10.dp), colors = SliderDefaults.colors(inactiveTrackColor = Divider)
                         )
                     }
                 }

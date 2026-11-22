@@ -54,6 +54,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -61,8 +62,8 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -936,9 +937,11 @@ fun MainConteiner(
             }
         }
     }
+    var oneload by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         val extras = context.intent?.extras
-        if (extras != null) {
+        if (extras != null && oneload) {
+            oneload = false
             val widgetday = "widget_day"
             val widgetmun = "widget_mun"
             if (extras.getBoolean(widgetmun, false)) {
@@ -998,7 +1001,6 @@ fun MainConteiner(
                 }
             }
         }
-        context.intent = null
     }
     SideEffect {
         val window = (view.context as Activity).window
@@ -1672,7 +1674,7 @@ fun MainConteiner(
                 )
             }, bottomBar = {
                 if (!(currentRoute == AllDestinations.MAE_NATATKI_MENU || currentRoute == AllDestinations.LITURGIKON_MENU || currentRoute == AllDestinations.AKAFIST_MENU || currentRoute == AllDestinations.CHASASLOU_MENU || currentRoute == AllDestinations.MALITVY_MENU || currentRoute == AllDestinations.BOGASLUJBOVYIA_MENU || currentRoute.contains("BIBLIJATEKA", ignoreCase = true) || currentRoute.contains("PIESNY", ignoreCase = true) || currentRoute == AllDestinations.UNDER_PASHALIA || currentRoute == AllDestinations.UNDER_PARAFII_BGKC || currentRoute == AllDestinations.UNDER_SVAITY_MUNU || currentRoute.contains("BIBLIA", ignoreCase = true) || currentRoute == AllDestinations.VYBRANAE_LIST || currentRoute == AllDestinations.PIASOCHNICA_LIST)) {
-                    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                    val sheetState = rememberBottomSheetState(SheetValue.Hidden)
                     if (!(viewModel.searchText || viewModel.searchFullText)) {
                         if (showDropdown) {
                             ModalBottomSheet(

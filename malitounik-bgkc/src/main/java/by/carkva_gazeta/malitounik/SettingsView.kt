@@ -12,10 +12,12 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +30,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +40,7 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -55,6 +60,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -79,8 +85,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -409,20 +413,18 @@ fun SettingsView(navController: NavHostController, viewModel: SearchBibleViewMod
             Text(
                 modifier = Modifier.padding(top = 10.dp), text = stringResource(R.string.settengs_font_size_app), fontStyle = FontStyle.Italic, fontSize = (Settings.fontInterface - 2).sp, lineHeight = ((Settings.fontInterface - 2) * 1.15f).sp, color = MaterialTheme.colorScheme.secondary
             )
-            Slider(
-                valueRange = 18f..26f, value = fontSizeInterface, onValueChange = {
+            Slider(state = rememberSliderState(value = fontSizeInterface, trackRange = 18f..26f), onValueChange = {
+                k.edit {
+                    putFloat("fontSizeInterface", it)
+                }
+                if (k.getFloat("font_biblia", 22f) <= 26f) {
                     k.edit {
-                        putFloat("fontSizeInterface", it)
+                        putFloat("font_biblia", it)
                     }
-                    if (k.getFloat("font_biblia", 22f) <= 26f) {
-                        k.edit {
-                            putFloat("font_biblia", it)
-                        }
-                    }
-                    fontSizeInterface = it
-                    Settings.fontInterface = it
-                }, colors = SliderDefaults.colors(inactiveTrackColor = Divider)
-            )
+                }
+                fontSizeInterface = it
+                Settings.fontInterface = it
+            }, colors = SliderDefaults.colors(inactiveTrackColor = Divider))
             Text(
                 text = stringResource(R.string.is_day_liturgia_title), fontStyle = FontStyle.Italic, fontSize = (Settings.fontInterface - 2).sp, lineHeight = ((Settings.fontInterface - 2) * 1.15f).sp, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 10.dp)
             )
@@ -1021,6 +1023,7 @@ fun DialogClearChash(
 fun DialogLogin(
     onLogin: (Boolean) -> Unit
 ) {
+    val passwordState = rememberTextFieldState()
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
@@ -1053,17 +1056,13 @@ fun DialogLogin(
                             )
                         }
                     })
-                    TextField(
+                    BasicSecureTextField(
+                        state = passwordState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 10.dp),
-                        value = password,
-                        onValueChange = { newText ->
-                            password = newText
-                        },
-                        singleLine = true,
                         textStyle = TextStyle(fontSize = (Settings.fontInterface - 2).sp, lineHeight = ((Settings.fontInterface - 2) * 1.15f).sp),
-                        trailingIcon = {
+                        /*trailingIcon = {
                             if (showPassword) {
                                 IconButton(onClick = {
                                     Settings.vibrate()
@@ -1084,11 +1083,27 @@ fun DialogLogin(
                                     )
                                 }
                             }
-                        },
-                        visualTransformation = if (showPassword) {
-                            VisualTransformation.None
+                        },*/
+                        textObfuscationMode = if (showPassword) {
+                            TextObfuscationMode.Visible
                         } else {
-                            PasswordVisualTransformation()
+                            TextObfuscationMode.RevealLastTyped
+                        },
+                        decorator = { innerTextField ->
+                            Row(
+                                modifier = Modifier
+                                    .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.weight(1f)) { innerTextField() }
+                                IconButton(onClick = { showPassword = !showPassword }) {
+                                    Icon(
+                                        painter = if (showPassword) painterResource(R.drawable.visibility_off) else painterResource(R.drawable.visibility),
+                                        contentDescription = if (showPassword) "Hide password" else "Show password"
+                                    )
+                                }
+                            }
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     )

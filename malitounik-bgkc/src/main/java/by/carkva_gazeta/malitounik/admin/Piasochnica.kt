@@ -58,6 +58,7 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -1100,16 +1101,16 @@ fun Piasochnica(
                             color = MaterialTheme.colorScheme.secondary,
                             fontSize = Settings.fontInterface.sp
                         )
-                        Slider(
-                            modifier = Modifier.padding(10.dp),
-                            valueRange = 18f..58f,
+                        Slider(state = rememberSliderState(
                             value = fontSize,
-                            onValueChange = {
-                                k.edit {
-                                    putFloat("font_biblia", it)
-                                }
-                                fontSize = it
-                            }, colors = SliderDefaults.colors(inactiveTrackColor = Divider)
+                            trackRange = 18f..58f
+                        ), onValueChange = {
+                            k.edit {
+                                putFloat("font_biblia", it)
+                            }
+                            fontSize = it
+                        }, modifier = Modifier.padding(10.dp),
+                            colors = SliderDefaults.colors(inactiveTrackColor = Divider)
                         )
                     }
                 }
