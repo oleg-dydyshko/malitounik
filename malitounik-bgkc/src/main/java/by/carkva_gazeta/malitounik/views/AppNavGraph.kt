@@ -937,11 +937,10 @@ fun MainConteiner(
             }
         }
     }
-    var oneload by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         val extras = context.intent?.extras
-        if (extras != null && oneload) {
-            oneload = false
+        if (extras != null && viewModel.oneload) {
+            viewModel.oneload = false
             val widgetday = "widget_day"
             val widgetmun = "widget_mun"
             if (extras.getBoolean(widgetmun, false)) {

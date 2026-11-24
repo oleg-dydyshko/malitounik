@@ -143,6 +143,7 @@ class SearchBibleViewModel : CytanniListViewModel() {
     var dialogKnigaView by mutableStateOf(false)
     var slujva by mutableIntStateOf(SlugbovyiaTextu.LITURHIJA)
     var perevodBiblii = Settings.PEREVODSEMUXI
+    var oneload by mutableStateOf(true)
 
     fun doInBackground(
         context: Context, searche: String, perevod: String, isBogaslujbovyiaSearch: Boolean
