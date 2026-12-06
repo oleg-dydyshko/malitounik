@@ -37,10 +37,10 @@
       </SelectionState>
       <SelectionState runConfigName="main">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-21T14:29:25.414924985Z">
+        <DropdownSelection timestamp="2026-12-06T06:18:00.697175547Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Wireless" identifier="serviceName=adb-RF8X7017YLV-CLAItW" />
+              <DeviceId pluginId="Default" identifier="serial=RF8X7017YLV;connection=f9157de8" />
             </handle>
           </Target>
         </DropdownSelection>

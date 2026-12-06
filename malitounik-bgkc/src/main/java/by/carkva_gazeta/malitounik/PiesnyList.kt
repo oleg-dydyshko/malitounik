@@ -702,6 +702,16 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
+                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_moj_ojcza.html", "Мой Ойча", "https://youtu.be/14vcvaixhg4?si=oY5tN4S2wC1GY4fD"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_ojcza_mianie_ty_lubisz.html", "Ойча, мяне Ты любіш", "https://youtu.be/shlRKlFH1x8"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
                 Settings.PIESNY_VIALIKODNYIA, "pesny/piesni_vlkdzn_chrystos_uvaskros_u_radasci_ziamla.html", "Хрыстос уваскрос – у радасьці зямля", "https://youtu.be/xTwiYbIpcEc?si=YQPNbFylcO1JICQE"
             )
         )

@@ -199,7 +199,7 @@ object AppNavGraphState {
     var biblijatekaItem by mutableStateOf(false)
     var piesnyItem by mutableStateOf(false)
     var underItem by mutableStateOf(false)
-    var bottomSheetScaffoldIsVisible by mutableStateOf(false)
+    var dialogKnigaIsVisible by mutableStateOf(false)
     val itemsValue = ArrayList<AppNavGraphStateItems>()
     val scrollValueList = ArrayList<AppNavGraphStateScroll>()
     var setAlarm = true

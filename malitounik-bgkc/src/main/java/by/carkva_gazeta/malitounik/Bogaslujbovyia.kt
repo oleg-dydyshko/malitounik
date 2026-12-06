@@ -34,7 +34,6 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -45,8 +44,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
@@ -59,7 +59,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -72,7 +71,6 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -119,7 +117,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.getSelectedText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -578,18 +575,15 @@ class BogaslujbovyiaViewModel : ViewModel() {
         }, speakText = { position ->
             curentPosition = position
             var text = htmlText.replace("\n", "").replace(
-                "<!--<VERSION></VERSION>-->",
-                "<em>Версія праграмы: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})</em><br><br>"
+                "<!--<VERSION></VERSION>-->", "<em>Версія праграмы: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})</em><br><br>"
             )
             if (Settings.dzenNoch) text = text.replace("#d00505", "#ff6666", true)
             val annotatedString = buildAnnotatedString {
                 append(
                     AnnotatedString.fromHtml(
-                        text,
-                        TextLinkStyles(
+                        text, TextLinkStyles(
                             SpanStyle(
-                                color = if (Settings.dzenNoch) PrimaryBlack else Primary,
-                                textDecoration = TextDecoration.Underline
+                                color = if (Settings.dzenNoch) PrimaryBlack else Primary, textDecoration = TextDecoration.Underline
                             )
                         )
                     ) { link ->
@@ -599,8 +593,7 @@ class BogaslujbovyiaViewModel : ViewModel() {
                         }, navigateTo = {
                             navigateTo(it)
                         })
-                    }
-                )
+                    })
                 addStyle(SpanStyle(textDecoration = TextDecoration.Underline), srcListTTS[position].start, srcListTTS[position].end)
             }
             searchTextResult = annotatedString
@@ -621,9 +614,7 @@ class BogaslujbovyiaViewModel : ViewModel() {
     fun speak() {
         val list = ArrayList<String>()
         for (i in srcListTTS.indices) {
-            val text = (AnnotatedString.fromHtml(srcListTTS[i].textSpik).text)
-                .replace("*", "")
-                .replace("а́", "а")
+            val text = (AnnotatedString.fromHtml(srcListTTS[i].textSpik).text).replace("*", "").replace("а́", "а")
             list.add(text)
         }
         ttsManager.speakLongText(list, findTTSPosition)
@@ -649,8 +640,7 @@ class BogaslujbovyiaViewModel : ViewModel() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Bogaslujbovyia(
-    navController: NavHostController, title: String, resurs: String,
-    navigateTo: (String, skipUtran: Boolean) -> Unit = { _, _ -> }, viewModel: BogaslujbovyiaViewModel, adminViewModel: Piasochnica
+    navController: NavHostController, title: String, resurs: String, navigateTo: (String, skipUtran: Boolean) -> Unit = { _, _ -> }, viewModel: BogaslujbovyiaViewModel, adminViewModel: Piasochnica
 ) {
     val resursEncode by remember { mutableStateOf(URLDecoder.decode(resurs, "UTF8")) }
     val context = LocalContext.current
@@ -672,7 +662,6 @@ fun Bogaslujbovyia(
     var backPressHandled by remember { mutableStateOf(false) }
     var iskniga by rememberSaveable { mutableStateOf(false) }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    var bottomSheetScaffoldIsVisible by rememberSaveable { mutableStateOf(AppNavGraphState.bottomSheetScaffoldIsVisible) }
     val actyvity = LocalActivity.current as MainActivity
     var isShare by rememberSaveable { mutableStateOf(false) }
     var selectedText by remember { mutableStateOf("") }
@@ -686,13 +675,6 @@ fun Bogaslujbovyia(
     val isUtran by remember { mutableStateOf(resursEncode == "bogashlugbovya/jutran_niadzelnaja.html") }
     val isLiturgia by remember { mutableStateOf(resursEncode == "bogashlugbovya/lit_jana_zalatavusnaha.html" || resursEncode == "bogashlugbovya/lit_jan_zalat_vielikodn.html" || resursEncode == "bogashlugbovya/lit_vasila_vialikaha.html" || resursEncode == "bogashlugbovya/abiednica.html" || resursEncode == "bogashlugbovya/vialikdzien_liturhija.html") }
     val data = remember { findCaliandarToDay(false) }
-    val bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
-        SheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            positionalThreshold = { 0f },
-            velocityThreshold = { 0f })
-    )
     var power by remember { mutableLongStateOf(Calendar.getInstance().timeInMillis) }
     LaunchedEffect(power, viewModel.autoScrollSensor) {
         actyvity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -710,26 +692,24 @@ fun Bogaslujbovyia(
     }
     LaunchedEffect(Unit) {
         viewModel.initVybranoe(context, resursEncode)
-        viewModel.initTTS(
-            context, textLayout, isLiturgia && isLiturgia(data), navigateTo = { navigate ->
-                navigateTo(navigate, false)
-            },
-            isDialogListinner = { dialog, chastka ->
-                when (dialog) {
-                    DialogListinner.DIALOGQRCODE.name -> {
-                        dialogQrCode = true
-                    }
-
-                    DialogListinner.DIALOGSZTOHOVAHA.name -> {
-                        dialogSztoHovahaVisable = true
-                    }
-
-                    DialogListinner.DIALOGLITURGIA.name -> {
-                        chast = chastka
-                        dialogLiturgia = true
-                    }
+        viewModel.initTTS(context, textLayout, isLiturgia && isLiturgia(data), navigateTo = { navigate ->
+            navigateTo(navigate, false)
+        }, isDialogListinner = { dialog, chastka ->
+            when (dialog) {
+                DialogListinner.DIALOGQRCODE.name -> {
+                    dialogQrCode = true
                 }
-            })
+
+                DialogListinner.DIALOGSZTOHOVAHA.name -> {
+                    dialogSztoHovahaVisable = true
+                }
+
+                DialogListinner.DIALOGLITURGIA.name -> {
+                    chast = chastka
+                    dialogLiturgia = true
+                }
+            }
+        })
     }
     LaunchedEffect(fontGestureBakcVisable) {
         if (fontGestureBakcVisable) {
@@ -805,11 +785,6 @@ fun Bogaslujbovyia(
             }
 
             iskniga -> {
-                if (bottomSheetScaffoldIsVisible) {
-                    coroutineScope.launch {
-                        bottomSheetScaffoldState.bottomSheetState.show()
-                    }
-                }
                 iskniga = false
             }
 
@@ -838,12 +813,9 @@ fun Bogaslujbovyia(
     }
     val view = LocalView.current
     LaunchedEffect(fullscreen) {
-        val controller =
-            WindowCompat.getInsetsController((view.context as Activity).window, view)
+        val controller = WindowCompat.getInsetsController((view.context as Activity).window, view)
         if (fullscreen) {
-            bottomSheetScaffoldIsVisible = false
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
             controller.hide(WindowInsetsCompat.Type.navigationBars())
         } else {
@@ -890,8 +862,7 @@ fun Bogaslujbovyia(
     SideEffect {
         val window = (view.context as Activity).window
         WindowCompat.getInsetsController(
-            window,
-            view
+            window, view
         ).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -904,52 +875,99 @@ fun Bogaslujbovyia(
     var isDialogNoWIFIVisable by remember { mutableStateOf(false) }
     var printFile by remember { mutableStateOf("") }
     if (isDialogNoWIFIVisable) {
-        DialogNoWiFI(
-            onDismiss = {
-                isDialogNoWIFIVisable = false
-            },
-            onConfirmation = {
-                writeFile(
-                    context, printFile, loadComplete = {
-                        val printAdapter = PdfDocumentAdapter(context, printFile)
-                        val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
-                        val printAttributes = PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build()
-                        printManager.print(printFile, printAdapter, printAttributes)
-                    },
-                    inProcess = {
-                    })
-                isDialogNoWIFIVisable = false
+        DialogNoWiFI(onDismiss = {
+            isDialogNoWIFIVisable = false
+        }, onConfirmation = {
+            writeFile(context, printFile, loadComplete = {
+                val printAdapter = PdfDocumentAdapter(context, printFile)
+                val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+                val printAttributes = PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build()
+                printManager.print(printFile, printAdapter, printAttributes)
+            }, inProcess = {})
+            isDialogNoWIFIVisable = false
+        })
+    }
+    val listResource = remember { mutableStateListOf<SlugbovyiaTextuData>() }
+    var skipUtran by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        when {
+            isLiturgia -> {
+                listResource.addAll(SlugbovyiaTextu().loadSluzbaDayList(SlugbovyiaTextu.LITURHIJA, data[24].toInt(), data[3].toInt()))
             }
-        )
-    }
-    val cytanneVisable = (isLiturgia && isLiturgia(data)) || isViachernia || isUtran
-    val listResource = ArrayList<SlugbovyiaTextuData>()
-    when {
-        isLiturgia -> {
-            listResource.addAll(SlugbovyiaTextu().loadSluzbaDayList(SlugbovyiaTextu.LITURHIJA, data[24].toInt(), data[3].toInt()))
-        }
 
-        isUtran -> {
-            listResource.addAll(SlugbovyiaTextu().loadSluzbaDayList(SlugbovyiaTextu.JUTRAN, data[24].toInt(), data[3].toInt()))
-        }
+            isUtran -> {
+                listResource.addAll(SlugbovyiaTextu().loadSluzbaDayList(SlugbovyiaTextu.JUTRAN, data[24].toInt(), data[3].toInt()))
+            }
 
-        isViachernia -> {
-            listResource.addAll(SlugbovyiaTextu().loadSluzbaDayList(SlugbovyiaTextu.VIACZERNIA, data[24].toInt(), data[3].toInt()))
+            isViachernia -> {
+                listResource.addAll(SlugbovyiaTextu().loadSluzbaDayList(SlugbovyiaTextu.VIACZERNIA, data[24].toInt(), data[3].toInt()))
+            }
+        }
+        if (data[9].isNotEmpty()) {
+            var chtenie = data[9]
+            if (isLiturgia && chtenie.contains("На ютрані", ignoreCase = true)) {
+                val t1 = chtenie.indexOf("\n")
+                if (t1 != -1) chtenie = chtenie.substring(t1 + 1)
+                skipUtran = true
+            }
+            if (isUtran && chtenie.contains("На ютрані", ignoreCase = true)) {
+                val t1 = chtenie.indexOf("\n")
+                if (t1 != -1) chtenie = chtenie.take(t1)
+            }
+            listResource.add(SlugbovyiaTextuData(0, chtenie, "9", SlugbovyiaTextu.LITURHIJA))
+        }
+        if (data[10].isNotEmpty()) {
+            listResource.add(SlugbovyiaTextuData(0, data[10], "10", SlugbovyiaTextu.LITURHIJA))
+        }
+        if (data[11].isNotEmpty()) {
+            var chtenie = data[11]
+            if (isLiturgia && chtenie.contains("На ютрані", ignoreCase = true)) {
+                val t1 = chtenie.indexOf("\n")
+                if (t1 != -1) chtenie = chtenie.substring(t1 + 1)
+                skipUtran = true
+            }
+            if (isUtran && chtenie.contains("На ютрані", ignoreCase = true)) {
+                val t1 = chtenie.indexOf("\n")
+                if (t1 != -1) chtenie = chtenie.take(t1)
+            }
+            listResource.add(SlugbovyiaTextuData(0, chtenie, "11", SlugbovyiaTextu.LITURHIJA))
         }
     }
-    LaunchedEffect(bottomSheetScaffoldIsVisible) {
-        if (listResource.isNotEmpty()) {
-            if (!iskniga) {
-                coroutineScope.launch {
-                    if (bottomSheetScaffoldIsVisible) {
-                        bottomSheetScaffoldState.bottomSheetState.show()
-                    } else {
-                        bottomSheetScaffoldState.bottomSheetState.hide()
+    var dialogKniga by rememberSaveable { mutableStateOf(false) }
+    if (!iskniga && AppNavGraphState.dialogKnigaIsVisible) {
+        dialogKniga = true
+    }
+    if (dialogKniga) {
+        AppNavGraphState.dialogKnigaIsVisible = true
+        viewModel.autoScroll(title, false)
+        var isCall by remember { mutableStateOf(true) }
+        DialogKniga(
+            listResource, skipUtran, isUtran, isViachernia,
+            listResourceCallBack = { i ->
+                Settings.vibrate()
+                dialogKniga = false
+                adminResourceEditPosition = i
+                subTitle = listResource[i].title
+                subText = openAssetsResources(context, listResource[i].resource)
+                iskniga = true
+                viewModel.autoScrollSensor = false
+            }, listCytanneCallBack = { i, skipUtran ->
+                dialogKniga = false
+                if (isCall) {
+                    isCall = false
+                    Settings.vibrate()
+                    val navigate = when (listResource[i].resource) {
+                        "10" -> "cytannesvityx"
+                        "11" -> "cytannedop"
+                        else -> "cytanne"
                     }
+                    navigateTo(navigate, skipUtran)
+                    viewModel.autoScrollSensor = false
                 }
-            }
-        } else {
-            AppNavGraphState.bottomSheetScaffoldIsVisible = false
+            }) {
+            dialogKniga = false
+            if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
+            AppNavGraphState.dialogKnigaIsVisible = false
         }
     }
     LaunchedEffect(viewModel.searshString) {
@@ -969,509 +987,279 @@ fun Bogaslujbovyia(
             viewModel.search(textLayout)
         }
     }
-    var paddingValues by remember { mutableStateOf(PaddingValues()) }
-    BottomSheetScaffold(
-        sheetDragHandle = { },
-        sheetSwipeEnabled = false,
-        scaffoldState = bottomSheetScaffoldState,
-        sheetContent = {
-            Column(Modifier.padding(bottom = paddingValues.calculateBottomPadding())) {
-                Column {
-                    for (i in listResource.indices) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(10.dp)
-                                .clickable {
-                                    Settings.vibrate()
-                                    adminResourceEditPosition = i
-                                    subTitle = listResource[i].title
-                                    subText = openAssetsResources(context, listResource[i].resource)
-                                    iskniga = true
-                                    coroutineScope.launch {
-                                        bottomSheetScaffoldState.bottomSheetState.hide()
-                                    }
-                                    viewModel.autoScroll(title, false)
-                                    viewModel.autoScrollSensor = false
-                                },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(5.dp),
-                                painter = painterResource(R.drawable.poiter),
-                                tint = MaterialTheme.colorScheme.primary,
-                                contentDescription = null
-                            )
+    var shareIsLaunch by remember { mutableStateOf(false) }
+    val launcherShare = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
+        shareIsLaunch = false
+        selectedText = ""
+    }
+    var expandedUp by remember { mutableStateOf(false) }
+    LaunchedEffect(expandedUp) {
+        if (viewModel.autoScrollSensor && !isShare && !viewModel.searchText) viewModel.autoScroll(title, !expandedUp)
+    }
+    LaunchedEffect(shareIsLaunch) {
+        if (shareIsLaunch) {
+            val sent = selectedText.ifEmpty { textLayout?.layoutInput?.text?.text }
+            sent?.let { shareText ->
+                val sendIntent = Intent(Intent.ACTION_SEND)
+                sendIntent.putExtra(Intent.EXTRA_TEXT, shareText)
+                sendIntent.putExtra(Intent.EXTRA_SUBJECT, title)
+                sendIntent.type = "text/plain"
+                launcherShare.launch(Intent.createChooser(sendIntent, title))
+            }
+        }
+    }
+    Scaffold(
+        topBar = {
+            AnimatedVisibility(
+                !fullscreen, enter = fadeIn(
+                    tween(
+                        durationMillis = 500, easing = LinearOutSlowInEasing
+                    )
+                ), exit = fadeOut(tween(durationMillis = 500, easing = LinearOutSlowInEasing))
+            ) {
+                TopAppBar(
+                    title = {
+                        if (!viewModel.searchText) {
                             Text(
-                                modifier = Modifier.padding(start = 10.dp),
-                                text = listResource[i].title,
-                                fontSize = Settings.fontInterface.sp,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.secondary
+                                modifier = Modifier.clickable {
+                                    Settings.vibrate()
+                                    maxLine.intValue = Int.MAX_VALUE
+                                    coroutineScope.launch {
+                                        delay(5000.milliseconds)
+                                        maxLine.intValue = 2
+                                    }
+                                }, text = if (iskniga) subTitle.replace("\n", " ").uppercase() else title.replace("\n", " ").uppercase(), color = MaterialTheme.colorScheme.onSecondary, fontWeight = FontWeight.Bold, maxLines = maxLine.intValue, overflow = TextOverflow.Ellipsis, fontSize = Settings.fontInterface.sp
                             )
-                        }
-                        HorizontalDivider()
-                    }
-                    if (cytanneVisable) {
-                        var skipUtran = false
-                        if (data[9].isNotEmpty()) {
-                            var chtenie = data[9]
-                            if (isLiturgia && chtenie.contains("На ютрані", ignoreCase = true)) {
-                                val t1 = chtenie.indexOf("\n")
-                                if (t1 != -1) chtenie = chtenie.substring(t1 + 1)
-                                skipUtran = true
-                            }
-                            if (isUtran && chtenie.contains("На ютрані", ignoreCase = true)) {
-                                val t1 = chtenie.indexOf("\n")
-                                if (t1 != -1) chtenie = chtenie.take(t1)
-                            }
-                            listResource.add(SlugbovyiaTextuData(0, chtenie, "9", SlugbovyiaTextu.LITURHIJA))
-                        }
-                        if (data[10].isNotEmpty()) {
-                            listResource.add(SlugbovyiaTextuData(0, data[10], "10", SlugbovyiaTextu.LITURHIJA))
-                        }
-                        if (data[11].isNotEmpty()) {
-                            var chtenie = data[11]
-                            if (isLiturgia && chtenie.contains("На ютрані", ignoreCase = true)) {
-                                val t1 = chtenie.indexOf("\n")
-                                if (t1 != -1) chtenie = chtenie.substring(t1 + 1)
-                                skipUtran = true
-                            }
-                            if (isUtran && chtenie.contains("На ютрані", ignoreCase = true)) {
-                                val t1 = chtenie.indexOf("\n")
-                                if (t1 != -1) chtenie = chtenie.take(t1)
-                            }
-                            listResource.add(SlugbovyiaTextuData(0, chtenie, "11", SlugbovyiaTextu.LITURHIJA))
-                        }
-                        for (i in listResource.indices) {
-                            if (!(listResource[i].resource == "9" || listResource[i].resource == "10" || listResource[i].resource == "11")) continue
-                            val navigate = when (listResource[i].resource) {
-                                "10" -> "cytannesvityx"
-                                "11" -> "cytannedop"
-                                else -> "cytanne"
-                            }
-                            Row(
+                        } else {
+                            TextField(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(10.dp)
-                                    .clickable {
-                                        Settings.vibrate()
-                                        coroutineScope.launch {
-                                            bottomSheetScaffoldState.bottomSheetState.hide()
+                                    .focusRequester(focusRequester)
+                                    .onGloballyPositioned {
+                                        if (!textFieldLoaded) {
+                                            focusRequester.requestFocus()
+                                            textFieldLoaded = true
                                         }
-                                        viewModel.autoScroll(title, false)
-                                        viewModel.autoScrollSensor = false
-                                        navigateTo(navigate, skipUtran)
-                                    },
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    modifier = Modifier.size(5.dp),
-                                    painter = painterResource(R.drawable.poiter),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    contentDescription = null
-                                )
-                                Text(
-                                    modifier = Modifier.padding(start = 10.dp),
-                                    text = listResource[i].title,
-                                    fontSize = Settings.fontInterface.sp,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
-                            }
-                            HorizontalDivider()
-                        }
-                    }
-                }
-            }
-        }
-    ) { innerPadding ->
-        paddingValues = innerPadding
-        var shareIsLaunch by remember { mutableStateOf(false) }
-        val launcherShare = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
-            shareIsLaunch = false
-            selectedText = ""
-        }
-        var expandedUp by remember { mutableStateOf(false) }
-        LaunchedEffect(expandedUp) {
-            if (viewModel.autoScrollSensor && !isShare && !viewModel.searchText) viewModel.autoScroll(title, !expandedUp)
-        }
-        LaunchedEffect(shareIsLaunch) {
-            if (shareIsLaunch) {
-                val sent = selectedText.ifEmpty { textLayout?.layoutInput?.text?.text }
-                sent?.let { shareText ->
-                    val sendIntent = Intent(Intent.ACTION_SEND)
-                    sendIntent.putExtra(Intent.EXTRA_TEXT, shareText)
-                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, title)
-                    sendIntent.type = "text/plain"
-                    launcherShare.launch(Intent.createChooser(sendIntent, title))
-                }
-            }
-        }
-        Scaffold(
-            topBar = {
-                AnimatedVisibility(
-                    !fullscreen, enter = fadeIn(
-                        tween(
-                            durationMillis = 500, easing = LinearOutSlowInEasing
-                        )
-                    ), exit = fadeOut(tween(durationMillis = 500, easing = LinearOutSlowInEasing))
-                ) {
-                    TopAppBar(
-                        title = {
-                            if (!viewModel.searchText) {
-                                Text(
-                                    modifier = Modifier.clickable {
+                                    }, value = viewModel.searshString, onValueChange = { newText ->
+                                    viewModel.searshString = newText
+                                }, singleLine = true, leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.search), tint = MaterialTheme.colorScheme.onSecondary, contentDescription = stringResource(R.string.poshuk)
+                                    )
+                                }, trailingIcon = {
+                                    IconButton(onClick = {
                                         Settings.vibrate()
-                                        maxLine.intValue = Int.MAX_VALUE
-                                        coroutineScope.launch {
-                                            delay(5000.milliseconds)
-                                            maxLine.intValue = 2
-                                        }
-                                    },
-                                    text = if (iskniga) subTitle.replace("\n", " ").uppercase() else title.replace("\n", " ").uppercase(),
-                                    color = MaterialTheme.colorScheme.onSecondary,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = maxLine.intValue,
-                                    overflow = TextOverflow.Ellipsis,
-                                    fontSize = Settings.fontInterface.sp
-                                )
-                            } else {
-                                TextField(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .focusRequester(focusRequester)
-                                        .onGloballyPositioned {
-                                            if (!textFieldLoaded) {
-                                                focusRequester.requestFocus()
-                                                textFieldLoaded = true
-                                            }
-                                        },
-                                    value = viewModel.searshString,
-                                    onValueChange = { newText ->
-                                        viewModel.searshString = newText
-                                    },
-                                    singleLine = true,
-                                    leadingIcon = {
+                                        viewModel.searshString = TextFieldValue("")
+                                    }) {
                                         Icon(
-                                            painter = painterResource(R.drawable.search),
-                                            tint = MaterialTheme.colorScheme.onSecondary,
-                                            contentDescription = stringResource(R.string.poshuk)
+                                            painter = if (viewModel.searshString.text.isNotEmpty()) painterResource(R.drawable.close) else painterResource(R.drawable.empty), contentDescription = stringResource(R.string.poshuk), tint = MaterialTheme.colorScheme.onSecondary
                                         )
-                                    },
-                                    trailingIcon = {
-                                        IconButton(onClick = {
-                                            Settings.vibrate()
-                                            viewModel.searshString = TextFieldValue("")
-                                        }) {
-                                            Icon(
-                                                painter = if (viewModel.searshString.text.isNotEmpty()) painterResource(R.drawable.close) else painterResource(R.drawable.empty),
-                                                contentDescription = stringResource(R.string.poshuk),
-                                                tint = MaterialTheme.colorScheme.onSecondary
-                                            )
-                                        }
-                                    },
-                                    colors = TextFieldDefaults.colors(
-                                        focusedContainerColor = MaterialTheme.colorScheme.onTertiary,
-                                        unfocusedContainerColor = MaterialTheme.colorScheme.onTertiary,
-                                        focusedTextColor = PrimaryTextBlack,
-                                        focusedIndicatorColor = PrimaryTextBlack,
-                                        unfocusedTextColor = PrimaryTextBlack,
-                                        unfocusedIndicatorColor = PrimaryTextBlack,
-                                        cursorColor = PrimaryTextBlack
-                                    ),
-                                    textStyle = TextStyle(fontSize = TextUnit(Settings.fontInterface, TextUnitType.Sp))
-                                )
+                                    }
+                                }, colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.onTertiary, unfocusedContainerColor = MaterialTheme.colorScheme.onTertiary, focusedTextColor = PrimaryTextBlack, focusedIndicatorColor = PrimaryTextBlack, unfocusedTextColor = PrimaryTextBlack, unfocusedIndicatorColor = PrimaryTextBlack, cursorColor = PrimaryTextBlack
+                                ), textStyle = TextStyle(fontSize = TextUnit(Settings.fontInterface, TextUnitType.Sp))
+                            )
+                        }
+                    }, navigationIcon = {
+                        if (iskniga || viewModel.searchText) {
+                            PlainTooltip(stringResource(R.string.close), TooltipAnchorPosition.Below) {
+                                IconButton(onClick = {
+                                    Settings.vibrate()
+                                    if (iskniga) {
+                                        iskniga = false
+                                    } else {
+                                        viewModel.searchText = false
+                                        AppNavGraphState.searchBogaslujbovyia = ""
+                                    }
+                                    if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
+                                }, content = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.close), tint = MaterialTheme.colorScheme.onSecondary, contentDescription = stringResource(R.string.close)
+                                    )
+                                })
                             }
-                        },
-                        navigationIcon = {
-                            if (iskniga || viewModel.searchText) {
-                                PlainTooltip(stringResource(R.string.close), TooltipAnchorPosition.Below) {
-                                    IconButton(
-                                        onClick = {
-                                            Settings.vibrate()
-                                            if (iskniga) {
-                                                if (bottomSheetScaffoldIsVisible) {
-                                                    coroutineScope.launch {
-                                                        bottomSheetScaffoldState.bottomSheetState.show()
-                                                    }
-                                                }
-                                                iskniga = false
-                                            } else {
-                                                viewModel.searchText = false
-                                                AppNavGraphState.searchBogaslujbovyia = ""
-                                            }
+                        } else {
+                            PlainTooltip(stringResource(R.string.exit_page), TooltipAnchorPosition.Below) {
+                                IconButton(onClick = {
+                                    Settings.vibrate()
+                                    when {
+                                        iskniga -> {
+                                            iskniga = false
                                             if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
-                                        },
-                                        content = {
-                                            Icon(
-                                                painter = painterResource(R.drawable.close),
-                                                tint = MaterialTheme.colorScheme.onSecondary,
-                                                contentDescription = stringResource(R.string.close)
-                                            )
-                                        })
+                                        }
+
+                                        showDropdown -> {
+                                            showDropdown = false
+                                            if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
+                                        }
+
+                                        else -> {
+                                            if (!backPressHandled) {
+                                                backPressHandled = true
+                                                viewModel.autoScroll(title, false)
+                                                viewModel.autoScrollSensor = false
+                                                actyvity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                                                navController.popBackStack()
+                                            }
+                                        }
+                                    }
+                                }, content = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.arrow_back), tint = MaterialTheme.colorScheme.onSecondary, contentDescription = stringResource(R.string.exit_page)
+                                    )
+                                })
+                            }
+                        }
+                    }, actions = {
+                        if (!backPressHandled) {
+                            if (viewModel.searchText) {
+                                PlainTooltip(stringResource(R.string.poshuk_back), TooltipAnchorPosition.Below) {
+                                    IconButton(onClick = {
+                                        Settings.vibrate()
+                                        viewModel.findBack(textLayout)
+                                    }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.arrow_upward), contentDescription = stringResource(R.string.poshuk_back), tint = MaterialTheme.colorScheme.onSecondary
+                                        )
+                                    }
+                                }
+                                PlainTooltip(stringResource(R.string.poshuk_forvard), TooltipAnchorPosition.Below) {
+                                    IconButton(onClick = {
+                                        Settings.vibrate()
+                                        viewModel.findForward(textLayout)
+                                    }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.arrow_downward), contentDescription = stringResource(R.string.poshuk_forvard), tint = MaterialTheme.colorScheme.onSecondary
+                                        )
+                                    }
                                 }
                             } else {
-                                PlainTooltip(stringResource(R.string.exit_page), TooltipAnchorPosition.Below) {
-                                    IconButton(
-                                        onClick = {
-                                            Settings.vibrate()
-                                            when {
-                                                iskniga -> {
-                                                    coroutineScope.launch {
-                                                        bottomSheetScaffoldState.bottomSheetState.show()
-                                                    }
-                                                    iskniga = false
-                                                    if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
+                                if (!isShare) {
+                                    if (!iskniga && listResource.isNotEmpty()) {
+                                        PlainTooltip(stringResource(R.string.zmennyia_chastki), TooltipAnchorPosition.Below) {
+                                            IconButton(onClick = {
+                                                Settings.vibrate()
+                                                showDropdown = false
+                                                dialogKniga = true
+                                            }) {
+                                                Icon(
+                                                    modifier = Modifier.size(24.dp), painter = painterResource(R.drawable.book_red), contentDescription = stringResource(R.string.zmennyia_chastki), tint = MaterialTheme.colorScheme.onSecondary
+                                                )
+                                            }
+                                        }
+                                        if (k.getBoolean("admin", false)) {
+                                            VerticalDivider()
+                                        }
+                                    }
+                                    if (!iskniga) {
+                                        if (listResource.isEmpty()) {
+                                            PlainTooltip(stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add), TooltipAnchorPosition.Below) {
+                                                IconButton(onClick = {
+                                                    Settings.vibrate()
+                                                    viewModel.saveVybranoe(context)
+                                                }) {
+                                                    val icon = if (viewModel.isVybranoe) painterResource(R.drawable.stars)
+                                                    else painterResource(R.drawable.star)
+                                                    Icon(
+                                                        painter = icon, contentDescription = stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add), tint = MaterialTheme.colorScheme.onSecondary
+                                                    )
                                                 }
-
-                                                showDropdown -> {
-                                                    showDropdown = false
-                                                    if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
-                                                }
-
-                                                else -> {
-                                                    if (!backPressHandled) {
-                                                        backPressHandled = true
+                                            }
+                                        }
+                                        PlainTooltip(stringResource(R.string.more_items), TooltipAnchorPosition.Below) {
+                                            IconButton(onClick = {
+                                                Settings.vibrate()
+                                                expandedUp = true
+                                            }) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_items), tint = MaterialTheme.colorScheme.onSecondary
+                                                )
+                                            }
+                                        }
+                                        AppDropdownMenu(
+                                            expanded = expandedUp, onDismissRequest = { expandedUp = false }) {
+                                            if (listResource.isNotEmpty()) {
+                                                DropdownMenuItem(onClick = {
+                                                    Settings.vibrate()
+                                                    expandedUp = false
+                                                    viewModel.saveVybranoe(context)
+                                                }, text = { Text(stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
+                                                    val icon = if (viewModel.isVybranoe) painterResource(R.drawable.stars)
+                                                    else painterResource(R.drawable.star)
+                                                    Icon(
+                                                        painter = icon, contentDescription = stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add)
+                                                    )
+                                                })
+                                            }
+                                            DropdownMenuItem(onClick = {
+                                                Settings.vibrate()
+                                                expandedUp = false
+                                                viewModel.autoScroll(title, false)
+                                                isShare = true
+                                            }, text = { Text(stringResource(R.string.share), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.share), contentDescription = stringResource(R.string.share)
+                                                )
+                                            })
+                                            DropdownMenuItem(onClick = {
+                                                Settings.vibrate()
+                                                expandedUp = false
+                                                fullscreen = true
+                                            }, text = { Text(stringResource(R.string.fullscreen), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.fullscreen), contentDescription = stringResource(R.string.fullscreen)
+                                                )
+                                            })
+                                            DropdownMenuItem(onClick = {
+                                                Settings.vibrate()
+                                                expandedUp = false
+                                                viewModel.searchText = true
+                                                viewModel.search(textLayout)
+                                                viewModel.autoScroll(title, false)
+                                            }, text = { Text(stringResource(R.string.searche_text), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.search), contentDescription = stringResource(R.string.searche_text)
+                                                )
+                                            })
+                                            DropdownMenuItem(onClick = {
+                                                Settings.vibrate()
+                                                expandedUp = false
+                                                showDropdown = !showDropdown
+                                                viewModel.autoScroll(title, false)
+                                            }, text = { Text(stringResource(R.string.menu_font_size_app), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.format_size), contentDescription = stringResource(R.string.menu_font_size_app)
+                                                )
+                                            })
+                                            DropdownMenuItem(onClick = {
+                                                Settings.vibrate()
+                                                expandedUp = false
+                                                if (viewModel.isSpeaking || viewModel.isPaused) {
+                                                    viewModel.isSpeaking = false
+                                                    viewModel.isPaused = false
+                                                    viewModel.stop()
+                                                } else {
+                                                    if (k.getBoolean("isTTSHelp", true)) {
+                                                        viewModel.dialodTTSHelp = true
+                                                    } else {
+                                                        viewModel.isSpeaking = true
+                                                        viewModel.creteTTSList(textLayout)
+                                                        viewModel.speak()
                                                         viewModel.autoScroll(title, false)
                                                         viewModel.autoScrollSensor = false
-                                                        actyvity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                                                        navController.popBackStack()
                                                     }
                                                 }
-                                            }
-                                        },
-                                        content = {
-                                            Icon(
-                                                painter = painterResource(R.drawable.arrow_back),
-                                                tint = MaterialTheme.colorScheme.onSecondary,
-                                                contentDescription = stringResource(R.string.exit_page)
-                                            )
-                                        })
-                                }
-                            }
-                        },
-                        actions = {
-                            if (!backPressHandled) {
-                                if (viewModel.searchText) {
-                                    PlainTooltip(stringResource(R.string.poshuk_back), TooltipAnchorPosition.Below) {
-                                        IconButton(onClick = {
-                                            Settings.vibrate()
-                                            viewModel.findBack(textLayout)
-                                        }) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.arrow_upward),
-                                                contentDescription = stringResource(R.string.poshuk_back),
-                                                tint = MaterialTheme.colorScheme.onSecondary
-                                            )
-                                        }
-                                    }
-                                    PlainTooltip(stringResource(R.string.poshuk_forvard), TooltipAnchorPosition.Below) {
-                                        IconButton(onClick = {
-                                            Settings.vibrate()
-                                            viewModel.findForward(textLayout)
-                                        }) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.arrow_downward),
-                                                contentDescription = stringResource(R.string.poshuk_forvard),
-                                                tint = MaterialTheme.colorScheme.onSecondary
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    if (!isShare) {
-                                        if (!iskniga && listResource.isNotEmpty()) {
-                                            PlainTooltip(stringResource(R.string.zmennyia_chastki), TooltipAnchorPosition.Below) {
-                                                IconButton(onClick = {
-                                                    Settings.vibrate()
-                                                    showDropdown = false
-                                                    coroutineScope.launch {
-                                                        bottomSheetScaffoldIsVisible = !bottomSheetScaffoldIsVisible
-                                                        AppNavGraphState.bottomSheetScaffoldIsVisible = bottomSheetScaffoldIsVisible
-                                                    }
-                                                }) {
-                                                    Icon(
-                                                        modifier = Modifier.size(24.dp),
-                                                        painter = painterResource(R.drawable.book_red),
-                                                        contentDescription = stringResource(R.string.zmennyia_chastki),
-                                                        tint = MaterialTheme.colorScheme.onSecondary
-                                                    )
-                                                }
-                                            }
+                                            }, text = { Text(stringResource(R.string.tts), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.text_to_speech), contentDescription = stringResource(R.string.tts)
+                                                )
+                                            })
                                             if (k.getBoolean("admin", false)) {
-                                                VerticalDivider()
-                                            }
-                                        }
-                                        if (!iskniga) {
-                                            if (listResource.isEmpty()) {
-                                                PlainTooltip(stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add), TooltipAnchorPosition.Below) {
-                                                    IconButton(onClick = {
-                                                        Settings.vibrate()
-                                                        viewModel.saveVybranoe(context)
-                                                    }) {
-                                                        val icon = if (viewModel.isVybranoe) painterResource(R.drawable.stars)
-                                                        else painterResource(R.drawable.star)
-                                                        Icon(
-                                                            painter = icon,
-                                                            contentDescription = stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add),
-                                                            tint = MaterialTheme.colorScheme.onSecondary
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                            PlainTooltip(stringResource(R.string.more_items), TooltipAnchorPosition.Below) {
-                                                IconButton(onClick = {
-                                                    Settings.vibrate()
-                                                    expandedUp = true
-                                                }) {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_items), tint = MaterialTheme.colorScheme.onSecondary
-                                                    )
-                                                }
-                                            }
-                                            AppDropdownMenu(
-                                                expanded = expandedUp, onDismissRequest = { expandedUp = false }) {
-                                                if (listResource.isNotEmpty()) {
-                                                    DropdownMenuItem(onClick = {
-                                                        Settings.vibrate()
-                                                        expandedUp = false
-                                                        viewModel.saveVybranoe(context)
-                                                    }, text = { Text(stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
-                                                        val icon = if (viewModel.isVybranoe) painterResource(R.drawable.stars)
-                                                        else painterResource(R.drawable.star)
-                                                        Icon(
-                                                            painter = icon, contentDescription = stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add)
-                                                        )
-                                                    })
-                                                }
+                                                HorizontalDivider()
                                                 DropdownMenuItem(onClick = {
                                                     Settings.vibrate()
                                                     expandedUp = false
-                                                    viewModel.autoScroll(title, false)
-                                                    isShare = true
-                                                }, text = { Text(stringResource(R.string.share), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.share), contentDescription = stringResource(R.string.share)
-                                                    )
-                                                })
-                                                DropdownMenuItem(onClick = {
-                                                    Settings.vibrate()
-                                                    expandedUp = false
-                                                    fullscreen = true
-                                                }, text = { Text(stringResource(R.string.fullscreen), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.fullscreen), contentDescription = stringResource(R.string.fullscreen)
-                                                    )
-                                                })
-                                                DropdownMenuItem(onClick = {
-                                                    Settings.vibrate()
-                                                    expandedUp = false
-                                                    viewModel.searchText = true
-                                                    viewModel.search(textLayout)
-                                                    viewModel.autoScroll(title, false)
-                                                }, text = { Text(stringResource(R.string.searche_text), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.search), contentDescription = stringResource(R.string.searche_text)
-                                                    )
-                                                })
-                                                DropdownMenuItem(onClick = {
-                                                    Settings.vibrate()
-                                                    expandedUp = false
-                                                    showDropdown = !showDropdown
-                                                    viewModel.autoScroll(title, false)
-                                                }, text = { Text(stringResource(R.string.menu_font_size_app), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.format_size), contentDescription = stringResource(R.string.menu_font_size_app)
-                                                    )
-                                                })
-                                                DropdownMenuItem(onClick = {
-                                                    Settings.vibrate()
-                                                    expandedUp = false
-                                                    if (viewModel.isSpeaking || viewModel.isPaused) {
-                                                        viewModel.isSpeaking = false
-                                                        viewModel.isPaused = false
-                                                        viewModel.stop()
-                                                    } else {
-                                                        if (k.getBoolean("isTTSHelp", true)) {
-                                                            viewModel.dialodTTSHelp = true
-                                                        } else {
-                                                            viewModel.isSpeaking = true
-                                                            viewModel.creteTTSList(textLayout)
-                                                            viewModel.speak()
-                                                            viewModel.autoScroll(title, false)
-                                                            viewModel.autoScrollSensor = false
-                                                        }
-                                                    }
-                                                }, text = { Text(stringResource(R.string.tts), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.text_to_speech), contentDescription = stringResource(R.string.tts)
-                                                    )
-                                                })
-                                                if (k.getBoolean("admin", false)) {
-                                                    HorizontalDivider()
-                                                    DropdownMenuItem(onClick = {
-                                                        Settings.vibrate()
-                                                        expandedUp = false
-                                                        viewModel.autoScroll(title, false)
-                                                        viewModel.viewModelScope.launch {
-                                                            isProgressVisable = true
-                                                            val fileList = SnapshotStateList<PaisochnicaFileList>()
-                                                            fileList.addAll(adminViewModel.getPasochnicaFileList())
-                                                            val dirToFile = if (iskniga) listResource[adminResourceEditPosition].resource
-                                                            else resursEncode
-                                                            adminViewModel.isHTML = dirToFile.contains(".html")
-                                                            val t1 = dirToFile.lastIndexOf("/")
-                                                            val fileName = if (t1 != -1) dirToFile.substring(t1 + 1)
-                                                            else dirToFile
-                                                            if (adminViewModel.isFilePiasochnicaExitst(fileName, fileList)) {
-                                                                coroutineScope.launch {
-                                                                    isProgressVisable = true
-                                                                    adminViewModel.getPasochnicaFile(fileName, result = { text ->
-                                                                        val html = if (adminViewModel.isHTML) {
-                                                                            SpannableStringBuilder(HtmlCompat.fromHtml(text, HtmlCompat.FROM_HTML_MODE_COMPACT))
-                                                                        } else {
-                                                                            SpannableStringBuilder(text)
-                                                                        }
-                                                                        adminViewModel.htmlText = html
-                                                                        adminViewModel.addHistory(0)
-                                                                        navigationActions.navigateToPiasochnica(fileName)
-                                                                    })
-                                                                }
-                                                            } else {
-                                                                if (adminViewModel.findDirAsSave.isEmpty()) {
-                                                                    adminViewModel.getFindFileListAsSave()
-                                                                }
-                                                                adminViewModel.getFileCopyPostRequest(dirToFile = adminViewModel.findResoursDir(fileName), isProgressVisable = {
-                                                                    isProgressVisable = it
-                                                                }) { text, fileName ->
-                                                                    val html = if (adminViewModel.isHTML) {
-                                                                        SpannableStringBuilder(HtmlCompat.fromHtml(text, HtmlCompat.FROM_HTML_MODE_COMPACT))
-                                                                    } else {
-                                                                        SpannableStringBuilder(text)
-                                                                    }
-                                                                    adminViewModel.htmlText = html
-                                                                    adminViewModel.addHistory(0)
-                                                                    navigationActions.navigateToPiasochnica(fileName)
-                                                                    isProgressVisable = false
-                                                                }
-                                                            }
-                                                            isProgressVisable = false
-                                                        }
-                                                    }, text = { Text(stringResource(R.string.redagaktirovat), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
-                                                        Icon(
-                                                            painter = painterResource(R.drawable.edit), contentDescription = stringResource(R.string.redagaktirovat)
-                                                        )
-                                                    })
-                                                }
-                                            }
-                                        }
-                                        if (k.getBoolean("admin", false) && iskniga) {
-                                            PlainTooltip(stringResource(R.string.redagaktirovat)) {
-                                                IconButton(onClick = {
-                                                    Settings.vibrate()
                                                     viewModel.autoScroll(title, false)
                                                     viewModel.viewModelScope.launch {
                                                         isProgressVisable = true
@@ -1509,561 +1297,622 @@ fun Bogaslujbovyia(
                                                                 } else {
                                                                     SpannableStringBuilder(text)
                                                                 }
-                                                                adminViewModel.addHistory(0)
                                                                 adminViewModel.htmlText = html
+                                                                adminViewModel.addHistory(0)
                                                                 navigationActions.navigateToPiasochnica(fileName)
                                                                 isProgressVisable = false
                                                             }
                                                         }
                                                         isProgressVisable = false
                                                     }
-                                                }) {
+                                                }, text = { Text(stringResource(R.string.redagaktirovat), fontSize = (Settings.fontInterface - 2).sp) }, trailingIcon = {
                                                     Icon(
-                                                        painter = painterResource(R.drawable.edit), contentDescription = stringResource(R.string.redagaktirovat), tint = MaterialTheme.colorScheme.onSecondary
+                                                        painter = painterResource(R.drawable.edit), contentDescription = stringResource(R.string.redagaktirovat)
                                                     )
-                                                }
+                                                })
                                             }
                                         }
                                     }
-                                }
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.onTertiary)
-                    )
-                }
-            },
-            snackbarHost = {
-                if (isShare) {
-                    Surface(
-                        modifier = Modifier.padding(5.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.background
-                    ) {
-                        Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                modifier = Modifier
-                                    .padding(10.dp)
-                                    .weight(1f), text = stringResource(R.string.share_help), fontSize = Settings.fontInterface.sp, lineHeight = (Settings.fontInterface * 1.15f).sp, color = MaterialTheme.colorScheme.secondary
-                            )
-                            IconButton(onClick = {
-                                Settings.vibrate()
-                                showDropdown = false
-                                viewModel.autoScroll(title, false)
-                                shareIsLaunch = true
-                                isShare = false
-                            }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.share),
-                                    contentDescription = stringResource(R.string.share),
-                                    tint = MaterialTheme.colorScheme.secondary
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            bottomBar = {
-                if (!viewModel.searchText && !isShare) {
-                    AnimatedVisibility(
-                        !fullscreen, enter = fadeIn(
-                            tween(
-                                durationMillis = 500, easing = LinearOutSlowInEasing
-                            )
-                        ), exit = fadeOut(tween(durationMillis = 500, easing = LinearOutSlowInEasing))
-                    ) {
-                        if (!iskniga) {
-                            if (showDropdown) {
-                                ModalBottomSheet(
-                                    sheetState = rememberBottomSheetState(SheetValue.Hidden),
-                                    scrimColor = Color.Transparent,
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    properties = ModalBottomSheetProperties(isAppearanceLightStatusBars = false, isAppearanceLightNavigationBars = false),
-                                    onDismissRequest = {
-                                        showDropdown = false
-                                        if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
-                                    }
-                                ) {
-                                    Column {
-                                        Text(
-                                            stringResource(R.string.menu_font_size_app),
-                                            modifier = Modifier.padding(start = 10.dp),
-                                            fontStyle = FontStyle.Italic,
-                                            textAlign = TextAlign.Center,
-                                            color = MaterialTheme.colorScheme.secondary,
-                                            fontSize = Settings.fontInterface.sp
-                                        )
-                                        Slider(state = rememberSliderState(
-                                            value = fontSize,
-                                            trackRange = 18f..58f
-                                        ), onValueChange = {
-                                            k.edit {
-                                                putFloat("font_biblia", it)
-                                            }
-                                            fontSize = it
-                                        }, modifier = Modifier.padding(10.dp), colors = SliderDefaults.colors(inactiveTrackColor = Divider)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .padding(
-                        innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                        if (fullscreen) 0.dp else innerPadding.calculateTopPadding(),
-                        innerPadding.calculateEndPadding(LayoutDirection.Rtl),
-                        0.dp
-                    )
-            ) {
-                var isScrollRun by remember { mutableStateOf(false) }
-                val nestedScrollConnection = remember {
-                    object : NestedScrollConnection {
-                        override fun onPreScroll(
-                            available: Offset,
-                            source: NestedScrollSource
-                        ): Offset {
-                            isScrollRun = true
-                            return super.onPreScroll(available, source)
-                        }
-
-                        override suspend fun onPostFling(
-                            consumed: Velocity,
-                            available: Velocity
-                        ): Velocity {
-                            isScrollRun = false
-                            if (viewModel.autoScrollSensor && !isShare && !viewModel.searchText) viewModel.autoScroll(title, true)
-                            return super.onPostFling(consumed, available)
-                        }
-
-                        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                            if (viewModel.result.isNotEmpty()) {
-                                textLayout?.let {
-                                    val firstTextPosition = it.getLineStart(it.getLineForVerticalPosition(viewModel.scrollState.value.toFloat()))
-                                    val lastTextPosition = it.getLineEnd(it.getLineForVerticalPosition(viewModel.scrollState.value.toFloat()))
-                                    if (firstTextPosition < viewModel.result[0][0]) {
-                                        viewModel.resultPosition = 0
-                                    } else {
-                                        for (i in viewModel.result.indices) {
-                                            if (viewModel.result[i][0] in firstTextPosition..lastTextPosition || firstTextPosition < viewModel.result[i][0]) {
-                                                viewModel.resultPosition = i
-                                                break
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            return super.onPostScroll(consumed, available, source)
-                        }
-                    }
-                }
-                Column {
-                    if (isProgressVisable) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
-                    if (viewModel.searchText && viewModel.result.isNotEmpty()) {
-                        Text(
-                            modifier = Modifier.padding(10.dp),
-                            text = stringResource(R.string.searh_text_result, viewModel.resultPosition + 1, viewModel.result.size),
-                            fontStyle = FontStyle.Italic,
-                            fontSize = Settings.fontInterface.sp,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                    }
-                    val padding = if (fullscreen) innerPadding.calculateTopPadding() else 0.dp
-                    Column(
-                        modifier = Modifier
-                            .pointerInput(PointerEventType.Press) {
-                                awaitPointerEventScope {
-                                    while (true) {
-                                        val event = awaitPointerEvent()
-                                        if (event.type == PointerEventType.Press) {
-                                            viewModel.autoScroll(title, false)
-                                            power = Calendar.getInstance().timeInMillis
-                                        }
-                                        if (viewModel.autoScrollSensor && !isShare && !viewModel.searchText && event.type == PointerEventType.Release && !isScrollRun) {
-                                            viewModel.autoScroll(title, true)
-                                            power = Calendar.getInstance().timeInMillis
-                                        }
-                                    }
-                                }
-                            }
-                            .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onDoubleTap = {
-                                        fullscreen = !fullscreen
-                                    }
-                                )
-                            }
-                            .nestedScroll(nestedScrollConnection)
-                            .verticalScroll(viewModel.scrollState),
-                        verticalArrangement = Arrangement.Top
-                    ) {
-                        if (viewModel.autoScrollSensor || !isShare) {
-                            HtmlText(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 10.dp, end = 10.dp, top = padding.plus(10.dp), bottom = innerPadding.calculateBottomPadding().plus(10.dp))
-                                    .pointerInput(Unit) {
-                                        awaitEachGesture {
-                                            awaitFirstDown()
-                                            fontGestureBakcVisable = false
-                                            fontGestureValue = fontSize
-                                            do {
-                                                val event = awaitPointerEvent()
-                                                if (event.changes.size == 2) {
-                                                    fontSize *= event.calculateZoom()
-                                                    fontSize = fontSize.coerceIn(18f, 58f)
-                                                    k.edit {
-                                                        putFloat("font_biblia", fontSize)
+                                    if (k.getBoolean("admin", false) && iskniga) {
+                                        PlainTooltip(stringResource(R.string.redagaktirovat)) {
+                                            IconButton(onClick = {
+                                                Settings.vibrate()
+                                                viewModel.autoScroll(title, false)
+                                                viewModel.viewModelScope.launch {
+                                                    isProgressVisable = true
+                                                    val fileList = SnapshotStateList<PaisochnicaFileList>()
+                                                    fileList.addAll(adminViewModel.getPasochnicaFileList())
+                                                    val dirToFile = if (iskniga) listResource[adminResourceEditPosition].resource
+                                                    else resursEncode
+                                                    adminViewModel.isHTML = dirToFile.contains(".html")
+                                                    val t1 = dirToFile.lastIndexOf("/")
+                                                    val fileName = if (t1 != -1) dirToFile.substring(t1 + 1)
+                                                    else dirToFile
+                                                    if (adminViewModel.isFilePiasochnicaExitst(fileName, fileList)) {
+                                                        coroutineScope.launch {
+                                                            isProgressVisable = true
+                                                            adminViewModel.getPasochnicaFile(fileName, result = { text ->
+                                                                val html = if (adminViewModel.isHTML) {
+                                                                    SpannableStringBuilder(HtmlCompat.fromHtml(text, HtmlCompat.FROM_HTML_MODE_COMPACT))
+                                                                } else {
+                                                                    SpannableStringBuilder(text)
+                                                                }
+                                                                adminViewModel.htmlText = html
+                                                                adminViewModel.addHistory(0)
+                                                                navigationActions.navigateToPiasochnica(fileName)
+                                                            })
+                                                        }
+                                                    } else {
+                                                        if (adminViewModel.findDirAsSave.isEmpty()) {
+                                                            adminViewModel.getFindFileListAsSave()
+                                                        }
+                                                        adminViewModel.getFileCopyPostRequest(dirToFile = adminViewModel.findResoursDir(fileName), isProgressVisable = {
+                                                            isProgressVisable = it
+                                                        }) { text, fileName ->
+                                                            val html = if (adminViewModel.isHTML) {
+                                                                SpannableStringBuilder(HtmlCompat.fromHtml(text, HtmlCompat.FROM_HTML_MODE_COMPACT))
+                                                            } else {
+                                                                SpannableStringBuilder(text)
+                                                            }
+                                                            adminViewModel.addHistory(0)
+                                                            adminViewModel.htmlText = html
+                                                            navigationActions.navigateToPiasochnica(fileName)
+                                                            isProgressVisable = false
+                                                        }
                                                     }
-                                                    event.changes.forEach { pointerInputChange: PointerInputChange ->
-                                                        pointerInputChange.consume()
-                                                    }
+                                                    isProgressVisable = false
                                                 }
-                                            } while (event.changes.any { it.pressed })
-                                            if (fontGestureValue != fontSize) fontGestureBakcVisable = true
-                                        }
-                                    },
-                                text = viewModel.htmlText,
-                                title = title,
-                                fontSize = fontSize.sp,
-                                isLiturgia = isLiturgia && isLiturgia(data),
-                                searchText = if (viewModel.searchText || viewModel.isPaused || viewModel.isSpeaking) viewModel.searchTextResult else AnnotatedString(""),
-                                scrollState = viewModel.scrollState,
-                                navigateTo = { navigate ->
-                                    navigateTo(navigate, false)
-                                },
-                                textLayoutResult = { layout ->
-                                    textLayout = layout
-                                },
-                                isDialogListinner = { dialog, chastka ->
-                                    when (dialog) {
-                                        DialogListinner.DIALOGQRCODE.name -> {
-                                            dialogQrCode = true
-                                        }
-
-                                        DialogListinner.DIALOGSZTOHOVAHA.name -> {
-                                            dialogSztoHovahaVisable = true
-                                        }
-
-                                        DialogListinner.DIALOGLITURGIA.name -> {
-                                            chast = chastka
-                                            dialogLiturgia = true
+                                            }) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.edit), contentDescription = stringResource(R.string.redagaktirovat), tint = MaterialTheme.colorScheme.onSecondary
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            )
-                        } else {
-                            if (Settings.dzenNoch) {
-                                var text by remember { mutableStateOf(TextFieldValue(AnnotatedString.fromHtml(viewModel.htmlText.replace("#d00505", "#ff6666", true)))) }
-                                BasicTextField(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 10.dp, end = 10.dp, top = padding.plus(10.dp), bottom = innerPadding.calculateBottomPadding().plus(10.dp)),
-                                    value = text,
-                                    onValueChange = { newText ->
-                                        text = newText
-                                        if (text.getSelectedText().text.isNotEmpty()) {
-                                            selectedText = text.getSelectedText().text
-                                        }
-                                    },
-                                    readOnly = true,
-                                    textStyle = TextStyle(color = MaterialTheme.colorScheme.secondary, fontSize = fontSize.sp, fontFamily = displayFontFamily, letterSpacing = TextUnit(0.5f, TextUnitType.Sp)),
-                                )
-                            } else {
-                                var text by remember { mutableStateOf(TextFieldValue(AnnotatedString.fromHtml(viewModel.htmlText))) }
-                                BasicTextField(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 10.dp, end = 10.dp, top = padding.plus(10.dp), bottom = innerPadding.calculateBottomPadding().plus(10.dp)),
-                                    value = text,
-                                    onValueChange = { newText ->
-                                        text = newText
-                                        if (text.getSelectedText().text.isNotEmpty()) {
-                                            selectedText = text.getSelectedText().text
-                                        }
-                                    },
-                                    readOnly = true,
-                                    textStyle = TextStyle(color = MaterialTheme.colorScheme.secondary, fontSize = fontSize.sp, fontFamily = displayFontFamily, letterSpacing = TextUnit(0.5f, TextUnitType.Sp)),
-                                )
                             }
                         }
-                        if (viewModel.scrollState.lastScrolledForward && !viewModel.scrollState.canScrollForward) {
-                            viewModel.autoScroll(title, false)
-                            viewModel.autoScrollSensor = false
-                        }
-                    }
-                }
+                    }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.onTertiary)
+                )
             }
-            Box(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
+        }, snackbarHost = {
+            if (isShare) {
+                Surface(
+                    modifier = Modifier.padding(5.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.background
                 ) {
-                    AnimatedVisibility(
-                        viewModel.autoScrollTextVisable, enter = fadeIn(
-                            tween(
-                                durationMillis = 700, easing = LinearOutSlowInEasing
-                            )
-                        ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
-                    ) {
-                        Row(
+                    Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 10.dp, end = 10.dp),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Text(
-                                text = autoScrollText,
-                                modifier = Modifier
-                                    .align(Alignment.Bottom)
-                                    .clip(shape = RoundedCornerShape(10.dp))
-                                    .background(autoScrollTextColor)
-                                    .padding(5.dp)
-                                    .align(Alignment.CenterVertically),
-                                color = autoScrollTextColor2,
-                                fontSize = Settings.fontInterface.sp
+                                .padding(10.dp)
+                                .weight(1f), text = stringResource(R.string.share_help), fontSize = Settings.fontInterface.sp, lineHeight = (Settings.fontInterface * 1.15f).sp, color = MaterialTheme.colorScheme.secondary
+                        )
+                        IconButton(onClick = {
+                            Settings.vibrate()
+                            showDropdown = false
+                            viewModel.autoScroll(title, false)
+                            shareIsLaunch = true
+                            isShare = false
+                        }) {
+                            Icon(
+                                painter = painterResource(R.drawable.share), contentDescription = stringResource(R.string.share), tint = MaterialTheme.colorScheme.secondary
                             )
                         }
                     }
-                    AnimatedVisibility(
-                        fontGestureBakcVisable, enter = fadeIn(
-                            tween(
-                                durationMillis = 700, easing = LinearOutSlowInEasing
-                            )
-                        ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = if (viewModel.isSpeaking || viewModel.isPaused || viewModel.autoScrollSensor) 10.dp else 0.dp, end = 10.dp),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.back),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .clip(shape = RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        Settings.vibrate()
-                                        fontSize = fontGestureValue
+                }
+            }
+        }) { innerPadding ->
+        if (!viewModel.searchText && !isShare) {
+            AnimatedVisibility(
+                !fullscreen, enter = fadeIn(
+                    tween(
+                        durationMillis = 500, easing = LinearOutSlowInEasing
+                    )
+                ), exit = fadeOut(tween(durationMillis = 500, easing = LinearOutSlowInEasing))
+            ) {
+                if (!iskniga) {
+                    if (showDropdown) {
+                        ModalBottomSheet(
+                            sheetState = rememberBottomSheetState(SheetValue.Hidden), scrimColor = Color.Transparent, containerColor = MaterialTheme.colorScheme.surfaceContainer, properties = ModalBottomSheetProperties(isAppearanceLightStatusBars = false, isAppearanceLightNavigationBars = false), onDismissRequest = {
+                                showDropdown = false
+                                if (viewModel.autoScrollSensor) viewModel.autoScroll(title, true)
+                            }) {
+                            Column {
+                                Text(
+                                    stringResource(R.string.menu_font_size_app), modifier = Modifier.padding(start = 10.dp), fontStyle = FontStyle.Italic, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.secondary, fontSize = Settings.fontInterface.sp
+                                )
+                                Slider(
+                                    state = rememberSliderState(
+                                        value = fontSize, trackRange = 18f..58f
+                                    ), onValueChange = {
                                         k.edit {
-                                            putFloat("font_biblia", fontSize)
+                                            putFloat("font_biblia", it)
                                         }
-                                        fontGestureBakcVisable = false
-                                    }
-                                    .background(Button)
-                                    .size(40.dp)
-                                    .padding(5.dp)
-                            )
+                                        fontSize = it
+                                    }, modifier = Modifier.padding(10.dp), colors = SliderDefaults.colors(inactiveTrackColor = Divider)
+                                )
+                            }
                         }
                     }
-                    Row(
+                }
+            }
+        }
+        Box(
+            modifier = Modifier.padding(
+                innerPadding.calculateStartPadding(LayoutDirection.Ltr).plus(10.dp), 0.dp, innerPadding.calculateEndPadding(LayoutDirection.Rtl).plus(10.dp), 0.dp
+            )
+        ) {
+            var isScrollRun by remember { mutableStateOf(false) }
+            val nestedScrollConnection = remember {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(
+                        available: Offset, source: NestedScrollSource
+                    ): Offset {
+                        isScrollRun = true
+                        return super.onPreScroll(available, source)
+                    }
+
+                    override suspend fun onPostFling(
+                        consumed: Velocity, available: Velocity
+                    ): Velocity {
+                        isScrollRun = false
+                        if (viewModel.autoScrollSensor && !isShare && !viewModel.searchText) viewModel.autoScroll(title, true)
+                        return super.onPostFling(consumed, available)
+                    }
+
+                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                        if (viewModel.result.isNotEmpty()) {
+                            textLayout?.let {
+                                val firstTextPosition = it.getLineStart(it.getLineForVerticalPosition(viewModel.scrollState.value.toFloat()))
+                                val lastTextPosition = it.getLineEnd(it.getLineForVerticalPosition(viewModel.scrollState.value.toFloat()))
+                                if (firstTextPosition < viewModel.result[0][0]) {
+                                    viewModel.resultPosition = 0
+                                } else {
+                                    for (i in viewModel.result.indices) {
+                                        if (viewModel.result[i][0] in firstTextPosition..lastTextPosition || firstTextPosition < viewModel.result[i][0]) {
+                                            viewModel.resultPosition = i
+                                            break
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        return super.onPostScroll(consumed, available, source)
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .pointerInput(PointerEventType.Press) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                if (event.type == PointerEventType.Press) {
+                                    viewModel.autoScroll(title, false)
+                                    power = Calendar.getInstance().timeInMillis
+                                }
+                                if (viewModel.autoScrollSensor && !isShare && !viewModel.searchText && event.type == PointerEventType.Release && !isScrollRun) {
+                                    viewModel.autoScroll(title, true)
+                                    power = Calendar.getInstance().timeInMillis
+                                }
+                            }
+                        }
+                    }
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onDoubleTap = {
+                                fullscreen = !fullscreen
+                            })
+                    }
+                    .nestedScroll(nestedScrollConnection)
+                    .verticalScroll(viewModel.scrollState), verticalArrangement = Arrangement.Top) {
+                if (isProgressVisable) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+                if (viewModel.searchText && viewModel.result.isNotEmpty()) {
+                    Text(
+                        modifier = Modifier.padding(10.dp), text = stringResource(R.string.searh_text_result, viewModel.resultPosition + 1, viewModel.result.size), fontStyle = FontStyle.Italic, fontSize = Settings.fontInterface.sp, color = MaterialTheme.colorScheme.secondary
+                    )
+                }
+                val textFieldState = rememberTextFieldState()
+                if (viewModel.autoScrollSensor || !isShare) {
+                    HtmlText(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = if (fullscreen) 10.dp else 0.dp, end = 10.dp),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        AnimatedVisibility(
-                            viewModel.isSpeaking || viewModel.isPaused, enter = fadeIn(
-                                tween(
-                                    durationMillis = 700, easing = LinearOutSlowInEasing
-                                )
-                            ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.stop_circle),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .padding(end = 10.dp)
-                                    .clip(shape = RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        Settings.vibrate()
-                                        viewModel.isSpeaking = false
-                                        viewModel.isPaused = false
-                                        viewModel.stop()
-                                    }
-                                    .background(Button)
-                                    .size(40.dp)
-                                    .padding(5.dp)
-                            )
-                        }
-                        AnimatedVisibility(
-                            viewModel.isSpeaking || viewModel.isPaused, enter = fadeIn(
-                                tween(
-                                    durationMillis = 700, easing = LinearOutSlowInEasing
-                                )
-                            ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
-                        ) {
-                            Image(
-                                painter = painterResource(if (viewModel.isPaused) R.drawable.play_circle else R.drawable.pause_circle),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .align(Alignment.Bottom)
-                                    .clip(shape = RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        Settings.vibrate()
-                                        if (viewModel.isPaused) {
-                                            viewModel.resume()
-                                        } else {
-                                            viewModel.pause()
-                                        }
-                                        viewModel.isPaused = !viewModel.isPaused
-                                    }
-                                    .background(Button)
-                                    .size(40.dp)
-                                    .padding(5.dp)
-                            )
-                        }
-                        var autoScrollRepitPlus by remember { mutableStateOf(false) }
-                        var autoScrollRepitMinus by remember { mutableStateOf(false) }
-                        LaunchedEffect(autoScrollRepitPlus) {
-                            if (viewModel.autoScrollSensor) {
-                                var isDelay = false
-                                while (autoScrollRepitPlus) {
-                                    if (isDelay) delay(800.milliseconds)
-                                    if (viewModel.autoScrollSpeed in 20..135) {
-                                        Settings.vibrate()
-                                        viewModel.autoScrollSpeed -= 5
-                                        val proc = 100 - (viewModel.autoScrollSpeed - 15) * 100 / 115
-                                        autoScrollTextColor = Primary
-                                        autoScrollTextColor2 = PrimaryTextBlack
-                                        autoScrollText = "$proc%"
-                                        viewModel.autoScrollSpeed(context)
-                                    }
-                                    isDelay = true
-                                }
-                            }
-                        }
-                        LaunchedEffect(autoScrollRepitMinus) {
-                            if (viewModel.autoScrollSensor) {
-                                var isDelay = false
-                                while (autoScrollRepitMinus) {
-                                    if (isDelay) delay(800.milliseconds)
-                                    if (viewModel.autoScrollSpeed in 10..125) {
-                                        Settings.vibrate()
-                                        viewModel.autoScrollSpeed += 5
-                                        val proc = 100 - (viewModel.autoScrollSpeed - 15) * 100 / 115
-                                        autoScrollTextColor = Post
-                                        autoScrollTextColor2 = PrimaryText
-                                        autoScrollText = "$proc%"
-                                        viewModel.autoScrollSpeed(context)
-                                    }
-                                    isDelay = true
-                                }
-                            }
-                        }
-                        if (!(viewModel.isSpeaking || viewModel.isPaused)) {
-                            if (viewModel.scrollState.canScrollForward) {
-                                val iconAutoScroll = if (viewModel.autoScrollSensor) painterResource(R.drawable.stop_circle)
-                                else painterResource(R.drawable.play_circle)
-                                PlainTooltip(stringResource(if (viewModel.autoScrollSensor) R.string.auto_stop else R.string.auto_play), TooltipAnchorPosition.Below) {
-                                    IconButton(onClick = {
-                                        Settings.vibrate()
-                                        viewModel.autoScrollSensor = !viewModel.autoScrollSensor
-                                        viewModel.autoScroll(title, viewModel.autoScrollSensor)
-                                    }) {
-                                        Icon(
-                                            iconAutoScroll, contentDescription = stringResource(if (viewModel.autoScrollSensor) R.string.auto_stop else R.string.auto_play), tint = Button, modifier = Modifier.size(40.dp)
-                                        )
-                                    }
-                                }
-                            } else if (viewModel.scrollState.canScrollBackward) {
-                                PlainTooltip(stringResource(R.string.auto_up), TooltipAnchorPosition.Below) {
-                                    IconButton(onClick = {
-                                        Settings.vibrate()
-                                        isUpList = true
-                                    }) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.arrow_circle_up), contentDescription = stringResource(R.string.auto_up), tint = Button, modifier = Modifier.size(40.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        AnimatedVisibility(
-                            viewModel.autoScrollSensor, enter = fadeIn(
-                                tween(
-                                    durationMillis = 700, easing = LinearOutSlowInEasing
-                                )
-                            ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
-                        ) {
-                            Row {
-                                Icon(
-                                    tint = Button,
-                                    painter = painterResource(R.drawable.do_not_disturb_on),
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .clip(shape = RoundedCornerShape(10.dp))
-                                        .pointerInput(PointerEventType.Press) {
-                                            awaitPointerEventScope {
-                                                while (true) {
-                                                    val event = awaitPointerEvent()
-                                                    if (event.type == PointerEventType.Press) {
-                                                        autoScrollRepitMinus = true
-                                                    }
-                                                    if (event.type == PointerEventType.Release) {
-                                                        autoScrollRepitMinus = false
-                                                    }
-                                                }
+                            .padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = if (fullscreen) 10.dp else innerPadding.calculateBottomPadding().plus(10.dp))
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    awaitFirstDown()
+                                    fontGestureBakcVisable = false
+                                    fontGestureValue = fontSize
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        if (event.changes.size == 2) {
+                                            fontSize *= event.calculateZoom()
+                                            fontSize = fontSize.coerceIn(18f, 58f)
+                                            k.edit {
+                                                putFloat("font_biblia", fontSize)
+                                            }
+                                            event.changes.forEach { pointerInputChange: PointerInputChange ->
+                                                pointerInputChange.consume()
                                             }
                                         }
-                                        .size(48.dp)
-                                        .padding(4.dp)
-                                )
+                                    } while (event.changes.any { it.pressed })
+                                    if (fontGestureValue != fontSize) fontGestureBakcVisable = true
+                                }
+                            }, text = viewModel.htmlText, title = title, fontSize = fontSize.sp, isLiturgia = isLiturgia && isLiturgia(data), searchText = if (viewModel.searchText || viewModel.isPaused || viewModel.isSpeaking) viewModel.searchTextResult else AnnotatedString(""), scrollState = viewModel.scrollState, navigateTo = { navigate ->
+                        navigateTo(navigate, false)
+                    }, textLayoutResult = { layout ->
+                        textLayout = layout
+                    }, isDialogListinner = { dialog, chastka ->
+                        when (dialog) {
+                            DialogListinner.DIALOGQRCODE.name -> {
+                                dialogQrCode = true
+                            }
+
+                            DialogListinner.DIALOGSZTOHOVAHA.name -> {
+                                dialogSztoHovahaVisable = true
+                            }
+
+                            DialogListinner.DIALOGLITURGIA.name -> {
+                                chast = chastka
+                                dialogLiturgia = true
+                            }
+                        }
+                    })
+                } else {
+                    if (Settings.dzenNoch) {
+                        var text by remember { mutableStateOf(AnnotatedString.fromHtml(viewModel.htmlText.replace("#d00505", "#ff6666", true))) }
+                        textFieldState.setAnnotatedString(text)
+                        selectedText = if (!textFieldState.selection.collapsed) textFieldState.text.substring(textFieldState.selection.start, textFieldState.selection.end)
+                        else ""
+                        BasicTextField(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = if (fullscreen) 10.dp else innerPadding.calculateBottomPadding().plus(10.dp)),
+                            state = textFieldState,
+                            readOnly = true,
+                            textStyle = TextStyle(color = MaterialTheme.colorScheme.secondary, fontSize = fontSize.sp, fontFamily = displayFontFamily, letterSpacing = TextUnit(0.5f, TextUnitType.Sp)),
+                        )
+                    } else {
+                        var text by remember { mutableStateOf(AnnotatedString.fromHtml(viewModel.htmlText)) }
+                        textFieldState.setAnnotatedString(text)
+                        selectedText = if (!textFieldState.selection.collapsed) textFieldState.text.substring(textFieldState.selection.start, textFieldState.selection.end)
+                        else ""
+                        BasicTextField(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = if (fullscreen) 10.dp else innerPadding.calculateBottomPadding().plus(10.dp)),
+                            state = textFieldState,
+                            readOnly = true,
+                            textStyle = TextStyle(color = MaterialTheme.colorScheme.secondary, fontSize = fontSize.sp, fontFamily = displayFontFamily, letterSpacing = TextUnit(0.5f, TextUnitType.Sp)),
+                        )
+                    }
+                }
+                if (viewModel.scrollState.lastScrolledForward && !viewModel.scrollState.canScrollForward) {
+                    viewModel.autoScroll(title, false)
+                    viewModel.autoScrollSensor = false
+                }
+            }
+        }
+        Column(
+            modifier = Modifier
+                .padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = if (fullscreen) 10.dp else innerPadding.calculateBottomPadding())
+                .fillMaxSize(), verticalArrangement = Arrangement.Bottom
+        ) {
+            AnimatedVisibility(
+                viewModel.autoScrollTextVisable, enter = fadeIn(
+                    tween(
+                        durationMillis = 700, easing = LinearOutSlowInEasing
+                    )
+                ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 10.dp), horizontalArrangement = Arrangement.End
+                ) {
+                    Text(
+                        text = autoScrollText, modifier = Modifier
+                            .align(Alignment.Bottom)
+                            .clip(shape = RoundedCornerShape(10.dp))
+                            .background(autoScrollTextColor)
+                            .padding(5.dp)
+                            .align(Alignment.CenterVertically), color = autoScrollTextColor2, fontSize = Settings.fontInterface.sp
+                    )
+                }
+            }
+            AnimatedVisibility(
+                fontGestureBakcVisable, enter = fadeIn(
+                    tween(
+                        durationMillis = 700, easing = LinearOutSlowInEasing
+                    )
+                ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 10.dp), horizontalArrangement = Arrangement.End
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.back), contentDescription = null, modifier = Modifier
+                            .clip(shape = RoundedCornerShape(10.dp))
+                            .clickable {
+                                Settings.vibrate()
+                                fontSize = fontGestureValue
+                                k.edit {
+                                    putFloat("font_biblia", fontSize)
+                                }
+                                fontGestureBakcVisable = false
+                            }
+                            .background(Button)
+                            .size(40.dp)
+                            .padding(5.dp))
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 10.dp), horizontalArrangement = Arrangement.End
+            ) {
+                AnimatedVisibility(
+                    viewModel.isSpeaking || viewModel.isPaused, enter = fadeIn(
+                        tween(
+                            durationMillis = 700, easing = LinearOutSlowInEasing
+                        )
+                    ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.stop_circle), contentDescription = null, modifier = Modifier
+                            .padding(end = 10.dp)
+                            .clip(shape = RoundedCornerShape(10.dp))
+                            .clickable {
+                                Settings.vibrate()
+                                viewModel.isSpeaking = false
+                                viewModel.isPaused = false
+                                viewModel.stop()
+                            }
+                            .background(Button)
+                            .size(40.dp)
+                            .padding(5.dp))
+                }
+                AnimatedVisibility(
+                    viewModel.isSpeaking || viewModel.isPaused, enter = fadeIn(
+                        tween(
+                            durationMillis = 700, easing = LinearOutSlowInEasing
+                        )
+                    ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
+                ) {
+                    Image(
+                        painter = painterResource(if (viewModel.isPaused) R.drawable.play_circle else R.drawable.pause_circle), contentDescription = null, modifier = Modifier
+                            .align(Alignment.Bottom)
+                            .clip(shape = RoundedCornerShape(10.dp))
+                            .clickable {
+                                Settings.vibrate()
+                                if (viewModel.isPaused) {
+                                    viewModel.resume()
+                                } else {
+                                    viewModel.pause()
+                                }
+                                viewModel.isPaused = !viewModel.isPaused
+                            }
+                            .background(Button)
+                            .size(40.dp)
+                            .padding(5.dp))
+                }
+                var autoScrollRepitPlus by remember { mutableStateOf(false) }
+                var autoScrollRepitMinus by remember { mutableStateOf(false) }
+                LaunchedEffect(autoScrollRepitPlus) {
+                    if (viewModel.autoScrollSensor) {
+                        var isDelay = false
+                        while (autoScrollRepitPlus) {
+                            if (isDelay) delay(800.milliseconds)
+                            if (viewModel.autoScrollSpeed in 20..135) {
+                                Settings.vibrate()
+                                viewModel.autoScrollSpeed -= 5
+                                val proc = 100 - (viewModel.autoScrollSpeed - 15) * 100 / 115
+                                autoScrollTextColor = Primary
+                                autoScrollTextColor2 = PrimaryTextBlack
+                                autoScrollText = "$proc%"
+                                viewModel.autoScrollSpeed(context)
+                            }
+                            isDelay = true
+                        }
+                    }
+                }
+                LaunchedEffect(autoScrollRepitMinus) {
+                    if (viewModel.autoScrollSensor) {
+                        var isDelay = false
+                        while (autoScrollRepitMinus) {
+                            if (isDelay) delay(800.milliseconds)
+                            if (viewModel.autoScrollSpeed in 10..125) {
+                                Settings.vibrate()
+                                viewModel.autoScrollSpeed += 5
+                                val proc = 100 - (viewModel.autoScrollSpeed - 15) * 100 / 115
+                                autoScrollTextColor = Post
+                                autoScrollTextColor2 = PrimaryText
+                                autoScrollText = "$proc%"
+                                viewModel.autoScrollSpeed(context)
+                            }
+                            isDelay = true
+                        }
+                    }
+                }
+                if (!(viewModel.isSpeaking || viewModel.isPaused)) {
+                    if (viewModel.scrollState.canScrollForward) {
+                        val iconAutoScroll = if (viewModel.autoScrollSensor) painterResource(R.drawable.stop_circle)
+                        else painterResource(R.drawable.play_circle)
+                        PlainTooltip(stringResource(if (viewModel.autoScrollSensor) R.string.auto_stop else R.string.auto_play), TooltipAnchorPosition.Below) {
+                            IconButton(onClick = {
+                                Settings.vibrate()
+                                viewModel.autoScrollSensor = !viewModel.autoScrollSensor
+                                viewModel.autoScroll(title, viewModel.autoScrollSensor)
+                            }) {
                                 Icon(
-                                    tint = Button,
-                                    painter = painterResource(R.drawable.add_circle), contentDescription = null, modifier = Modifier
-                                        .pointerInput(PointerEventType.Press) {
-                                            awaitPointerEventScope {
-                                                while (true) {
-                                                    val event = awaitPointerEvent()
-                                                    if (event.type == PointerEventType.Press) {
-                                                        autoScrollRepitPlus = true
-                                                    }
-                                                    if (event.type == PointerEventType.Release) {
-                                                        autoScrollRepitPlus = false
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        .size(48.dp)
-                                        .padding(4.dp)
+                                    iconAutoScroll, contentDescription = stringResource(if (viewModel.autoScrollSensor) R.string.auto_stop else R.string.auto_play), tint = Button, modifier = Modifier.size(40.dp)
+                                )
+                            }
+                        }
+                    } else if (viewModel.scrollState.canScrollBackward) {
+                        PlainTooltip(stringResource(R.string.auto_up), TooltipAnchorPosition.Below) {
+                            IconButton(onClick = {
+                                Settings.vibrate()
+                                isUpList = true
+                            }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.arrow_circle_up), contentDescription = stringResource(R.string.auto_up), tint = Button, modifier = Modifier.size(40.dp)
                                 )
                             }
                         }
                     }
                 }
-            }
-            if (iskniga) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(
-                            innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                            0.dp,
-                            innerPadding.calculateEndPadding(LayoutDirection.Rtl),
-                            0.dp
+                AnimatedVisibility(
+                    viewModel.autoScrollSensor, enter = fadeIn(
+                        tween(
+                            durationMillis = 700, easing = LinearOutSlowInEasing
                         )
-                        .background(MaterialTheme.colorScheme.background)
-                        .verticalScroll(scrollStateDop)
+                    ), exit = fadeOut(tween(durationMillis = 700, easing = LinearOutSlowInEasing))
                 ) {
-                    HtmlText(
-                        modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = innerPadding.calculateTopPadding().plus(10.dp), bottom = innerPadding.calculateBottomPadding().plus(10.dp)),
-                        text = subText,
-                        fontSize = fontSize.sp
-                    )
+                    Row {
+                        Icon(
+                            tint = Button, painter = painterResource(R.drawable.do_not_disturb_on), contentDescription = null, modifier = Modifier
+                                .clip(shape = RoundedCornerShape(10.dp))
+                                .pointerInput(PointerEventType.Press) {
+                                    awaitPointerEventScope {
+                                        while (true) {
+                                            val event = awaitPointerEvent()
+                                            if (event.type == PointerEventType.Press) {
+                                                autoScrollRepitMinus = true
+                                            }
+                                            if (event.type == PointerEventType.Release) {
+                                                autoScrollRepitMinus = false
+                                            }
+                                        }
+                                    }
+                                }
+                                .size(48.dp)
+                                .padding(4.dp))
+                        Icon(
+                            tint = Button, painter = painterResource(R.drawable.add_circle), contentDescription = null, modifier = Modifier
+                                .pointerInput(PointerEventType.Press) {
+                                    awaitPointerEventScope {
+                                        while (true) {
+                                            val event = awaitPointerEvent()
+                                            if (event.type == PointerEventType.Press) {
+                                                autoScrollRepitPlus = true
+                                            }
+                                            if (event.type == PointerEventType.Release) {
+                                                autoScrollRepitPlus = false
+                                            }
+                                        }
+                                    }
+                                }
+                                .size(48.dp)
+                                .padding(4.dp))
+                    }
                 }
             }
+        }
+        if (iskniga) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        innerPadding.calculateStartPadding(LayoutDirection.Ltr).plus(10.dp), 0.dp, innerPadding.calculateEndPadding(LayoutDirection.Rtl), 0.dp
+                    )
+                    .background(MaterialTheme.colorScheme.background)
+                    .verticalScroll(scrollStateDop)
+            ) {
+                HtmlText(
+                    modifier = Modifier.padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = innerPadding.calculateBottomPadding().plus(10.dp)), text = subText, fontSize = fontSize.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DialogKniga(
+    listResource: SnapshotStateList<SlugbovyiaTextuData>, skipUtran: Boolean, isUtran: Boolean, isViachernia: Boolean, listResourceCallBack: (Int) -> Unit, listCytanneCallBack: (Int, Boolean) -> Unit, onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = { onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(10.dp),
+        ) {
+            val title = when {
+                isUtran -> stringResource(R.string.utran)
+                isViachernia -> stringResource(R.string.viachernia)
+                else -> stringResource(R.string.liturgia)
+            }
+            Column(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
+                Text(
+                    text = title.uppercase(), modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.onTertiary)
+                        .padding(10.dp), fontSize = Settings.fontInterface.sp, color = MaterialTheme.colorScheme.onSecondary
+                )
+                Column(
+                    modifier = Modifier
+                        .padding(10.dp)
+                        .weight(1f, false)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Column {
+                        for (i in listResource.indices) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp)
+                                    .clickable {
+                                        if (listResource[i].resource == "9" || listResource[i].resource == "10" || listResource[i].resource == "11") {
+                                            listCytanneCallBack(i, skipUtran)
+                                        } else {
+                                            listResourceCallBack(i)
+                                        }
+                                    }, verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(5.dp), painter = painterResource(R.drawable.poiter), tint = MaterialTheme.colorScheme.primary, contentDescription = null
+                                )
+                                Text(
+                                    modifier = Modifier.padding(start = 10.dp), text = listResource[i].title, fontSize = Settings.fontInterface.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                            HorizontalDivider()
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(
+                        onClick = {
+                            Settings.vibrate()
+                            onDismiss()
+                        }, shape = MaterialTheme.shapes.small
+                    ) {
+                        Icon(modifier = Modifier.padding(end = 5.dp), painter = painterResource(R.drawable.close), contentDescription = null)
+                        Text(stringResource(R.string.close), fontSize = 18.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun TextFieldState.setAnnotatedString(annotatedString: AnnotatedString) {
+    edit {
+        replace(0, length, annotatedString.text)
+
+        annotatedString.spanStyles.forEach { range ->
+            addStyle(range.item, range.start, range.end)
+        }
+        annotatedString.paragraphStyles.forEach { range ->
+            addStyle(range.item, range.start, range.end)
         }
     }
 }
@@ -2176,8 +2025,7 @@ fun DialogLiturgia(
                         onClick = {
                             Settings.vibrate()
                             onDismiss()
-                        },
-                        shape = MaterialTheme.shapes.small
+                        }, shape = MaterialTheme.shapes.small
                     ) {
                         Icon(modifier = Modifier.padding(end = 5.dp), painter = painterResource(R.drawable.close), contentDescription = null)
                         Text(stringResource(R.string.close), fontSize = 18.sp)

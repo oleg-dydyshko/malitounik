@@ -228,7 +228,7 @@ fun PadzeiaView(navController: NavHostController) {
         }, onDelAll = {
             coroutineScope.launch {
                 val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                for ((padz, dat, tim, paznic, _, sec) in listPadzeia) {
+                for ((padz, dat, tim, paznic, vybtime, sec) in listPadzeia) {
                     if (sec != "-1") {
                         val intent = Settings.createIntentSabytie(context, padz, dat, tim)
                         val londs3 = paznic / 100000L
@@ -387,7 +387,7 @@ fun PadzeiaView(navController: NavHostController) {
                             pIntent.cancel()
                         }
                     } else {
-                        for ((padz, dat, tim, paznic, _, sec) in del) {
+                        for ((padz, dat, tim, paznic, vybtime, sec) in del) {
                             if (padz == sab.padz) {
                                 if (sec != "-1") {
                                     val intent = Settings.createIntentSabytie(context, padz, dat, tim)
@@ -400,7 +400,7 @@ fun PadzeiaView(navController: NavHostController) {
                         }
                     }
                 } else {
-                    for ((padz, dat, tim, paznic, _, sec) in del) {
+                    for ((padz, dat, tim, paznic, vybtime, sec) in del) {
                         if (sec != "-1") {
                             val intent = Settings.createIntentSabytie(context, padz, dat, tim)
                             val londs3 = paznic / 100000L

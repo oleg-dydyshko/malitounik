@@ -1182,7 +1182,7 @@ fun BoxWithConstraintsScope.BibliaMenuList(
                                                 onClick = {
                                                     Settings.vibrate()
                                                     val newList = StringBuilder()
-                                                    for ((r, element) in list.withIndex()) {
+                                                    for ([r, element] in list.withIndex()) {
                                                         val char = if (r == list.size - 1) ""
                                                         else ";"
                                                         newList.append(element.knigaText + " " + (element.glava + 1) + char)
