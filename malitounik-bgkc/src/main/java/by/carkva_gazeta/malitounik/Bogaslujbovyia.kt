@@ -1136,7 +1136,7 @@ fun Bogaslujbovyia(
                                 }
                             } else {
                                 if (!isShare) {
-                                    if (!iskniga && listResource.isNotEmpty()) {
+                                    if (!iskniga && (isLiturgia || isViachernia || isUtran)) {
                                         PlainTooltip(stringResource(R.string.zmennyia_chastki), TooltipAnchorPosition.Below) {
                                             IconButton(onClick = {
                                                 Settings.vibrate()
@@ -1153,7 +1153,7 @@ fun Bogaslujbovyia(
                                         }
                                     }
                                     if (!iskniga) {
-                                        if (listResource.isEmpty()) {
+                                        if (!(isLiturgia || isViachernia || isUtran)) {
                                             PlainTooltip(stringResource(if (viewModel.isVybranoe) R.string.vybranae_remove else R.string.vybranae_add), TooltipAnchorPosition.Below) {
                                                 IconButton(onClick = {
                                                     Settings.vibrate()
@@ -1179,7 +1179,7 @@ fun Bogaslujbovyia(
                                         }
                                         AppDropdownMenu(
                                             expanded = expandedUp, onDismissRequest = { expandedUp = false }) {
-                                            if (listResource.isNotEmpty()) {
+                                            if (isLiturgia || isViachernia || isUtran) {
                                                 DropdownMenuItem(onClick = {
                                                     Settings.vibrate()
                                                     expandedUp = false
