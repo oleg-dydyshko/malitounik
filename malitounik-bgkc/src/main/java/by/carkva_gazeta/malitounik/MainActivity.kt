@@ -589,6 +589,18 @@ object Settings {
                     )
                     setAlarm(context, mkTime(year, Calendar.JUNE, 29, timeNotification), pIntent)
                 }
+                if (c.timeInMillis < mkTime(year, Calendar.AUGUST, 5, 19)) {
+                    intent = createIntent(context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv3), mkTimeDayPosition(year, Calendar.AUGUST, 6))
+                    val code = "21$year"
+                    pIntent = PendingIntent.getBroadcast(context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0)
+                    setAlarm(context, mkTime(year, Calendar.AUGUST, 5, 19), pIntent)
+                }
+                if (c.timeInMillis < mkTime(year, Calendar.AUGUST, 6, timeNotification)) {
+                    intent = createIntent(context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv4), mkTimeDayPosition(year, Calendar.AUGUST, 6))
+                    val code = "22$year"
+                    pIntent = PendingIntent.getBroadcast(context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0)
+                    setAlarm(context, mkTime(year, Calendar.AUGUST, 6, timeNotification), pIntent)
+                }
                 if (notifications == 2) {
                     if (c.timeInMillis < mkTime(year, Calendar.FEBRUARY, Calendar.FEBRUARY, 19)) {
                         intent = createIntent(context, context.resources.getString(R.string.S3), context.resources.getString(R.string.Sv1), mkTimeDayPosition(year, Calendar.FEBRUARY, 2))
@@ -601,18 +613,6 @@ object Settings {
                         val code = "20$year"
                         pIntent = PendingIntent.getBroadcast(context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0)
                         setAlarm(context, mkTime(year, Calendar.FEBRUARY, 2, timeNotification), pIntent)
-                    }
-                    if (c.timeInMillis < mkTime(year, Calendar.AUGUST, 5, 19)) {
-                        intent = createIntent(context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv1), mkTimeDayPosition(year, Calendar.AUGUST, 6))
-                        val code = "21$year"
-                        pIntent = PendingIntent.getBroadcast(context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0)
-                        setAlarm(context, mkTime(year, Calendar.AUGUST, 5, 19), pIntent)
-                    }
-                    if (c.timeInMillis < mkTime(year, Calendar.AUGUST, 6, timeNotification)) {
-                        intent = createIntent(context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv2), mkTimeDayPosition(year, Calendar.AUGUST, 6))
-                        val code = "22$year"
-                        pIntent = PendingIntent.getBroadcast(context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0)
-                        setAlarm(context, mkTime(year, Calendar.AUGUST, 6, timeNotification), pIntent)
                     }
                     if (c.timeInMillis < mkTime(year, Calendar.SEPTEMBER, 7, 19)) {
                         intent = createIntent(context, context.resources.getString(R.string.S10), context.resources.getString(R.string.Sv1), mkTimeDayPosition(year, Calendar.SEPTEMBER, 8))
@@ -704,7 +704,7 @@ object Settings {
                 var code: String
                 if (notifications != 1) {
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S1), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S1), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "1$year"
                     var pIntent1 = PendingIntent.getBroadcast(
@@ -712,7 +712,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S1), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S1), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "2$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -720,7 +720,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S2), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S2), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "3$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -728,7 +728,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S2), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S2), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "4$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -736,7 +736,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S5), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S5), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "5$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -744,7 +744,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S5), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S5), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "6$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -752,7 +752,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S6), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S6), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "7$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -760,7 +760,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S6), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S6), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "8$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -768,7 +768,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S7), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S7), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "9$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -776,7 +776,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S7), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S7), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "10$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -784,7 +784,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S4), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S4), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "11$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -792,7 +792,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S4), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S4), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "12$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -800,7 +800,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S9), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S9), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "13$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -808,7 +808,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S9), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S9), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "14$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -816,7 +816,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S13), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S13), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "15$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -824,7 +824,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S13), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S13), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "16$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -832,7 +832,7 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S16), context.resources.getString(R.string.Sv1)
+                        context, context.resources.getString(R.string.S16), context.resources.getString(R.string.Sv3)
                     ) // Абавязковае
                     code = "17$year"
                     pIntent1 = PendingIntent.getBroadcast(
@@ -840,9 +840,25 @@ object Settings {
                     )
                     am.cancel(pIntent1)
                     intent = createIntent(
-                        context, context.resources.getString(R.string.S16), context.resources.getString(R.string.Sv2)
+                        context, context.resources.getString(R.string.S16), context.resources.getString(R.string.Sv4)
                     ) // Абавязковае
                     code = "18$year"
+                    pIntent1 = PendingIntent.getBroadcast(
+                        context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0
+                    )
+                    am.cancel(pIntent1)
+                    intent = createIntent(
+                        context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv3)
+                    )
+                    code = "21$year"
+                    pIntent1 = PendingIntent.getBroadcast(
+                        context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0
+                    )
+                    am.cancel(pIntent1)
+                    intent = createIntent(
+                        context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv4)
+                    )
+                    code = "22$year"
                     pIntent1 = PendingIntent.getBroadcast(
                         context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0
                     )
@@ -860,22 +876,6 @@ object Settings {
                     context, context.resources.getString(R.string.S3), context.resources.getString(R.string.Sv2)
                 )
                 code = "20$year"
-                pIntent2 = PendingIntent.getBroadcast(
-                    context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0
-                )
-                am.cancel(pIntent2)
-                intent = createIntent(
-                    context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv1)
-                )
-                code = "21$year"
-                pIntent2 = PendingIntent.getBroadcast(
-                    context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0
-                )
-                am.cancel(pIntent2)
-                intent = createIntent(
-                    context, context.resources.getString(R.string.S8), context.resources.getString(R.string.Sv2)
-                )
-                code = "22$year"
                 pIntent2 = PendingIntent.getBroadcast(
                     context, code.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or 0
                 )
