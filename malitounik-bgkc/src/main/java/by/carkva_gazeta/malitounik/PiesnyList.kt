@@ -239,7 +239,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_a_u_sviecie_nam_navina_byla.html", "А ў сьвеце нам навіна была"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_a_u_sviecie_nam_navina_byla.html", "А ў сьвеце нам навіна была", "https://youtu.be/zUeFHdPGzP4?si=L7iH3dbP2Gcwm42L"
             )
         )
         piesnyAll.add(
@@ -433,6 +433,11 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         piesnyAll.add(
             PiesnyListItem(
                 Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_sviataja_nocz.html", "Сьвятая ноч", "https://holychords.pro/78687"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_boh_pryniau_ludzkoje_ciela.html", "Бог прыняў людзкое цела", "https://youtu.be/D2q0QDYagA4?si=hXDNq_EOT6qQ1CGk"
             )
         )
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_0.html", "Ён паўсюль"))
