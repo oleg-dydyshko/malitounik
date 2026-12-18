@@ -254,7 +254,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_zazziala_zoraczka_nad_betlejemam.html", "Зазьзяла зорачка над Бэтлеемам"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_zazziala_zoraczka_nad_betlejemam.html", "Зазьзяла зорачка над Бэтлеемам", "https://on.soundcloud.com/umHKLOx9hDlwgqczfs"
             )
         )
         piesnyAll.add(
@@ -438,6 +438,11 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         piesnyAll.add(
             PiesnyListItem(
                 Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_boh_pryniau_ludzkoje_ciela.html", "Бог прыняў людзкое цела", "https://youtu.be/D2q0QDYagA4?si=hXDNq_EOT6qQ1CGk"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_ojcza_nasz_mahutny.html", "Ойча наш магутны", "https://www.facebook.com/share/v/19KYnCxJxw"
             )
         )
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_0.html", "Ён паўсюль"))
@@ -718,6 +723,11 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         piesnyAll.add(
             PiesnyListItem(
                 Settings.PIESNY_VIALIKODNYIA, "pesny/piesni_vlkdzn_chrystos_uvaskros_u_radasci_ziamla.html", "Хрыстос уваскрос – у радасьці зямля", "https://youtu.be/xTwiYbIpcEc?si=YQPNbFylcO1JICQE"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_najvazniejszy_tolki_ty.html", "Найважнейшы толькі Ты", "https://youtu.be/hJbHHsWlvVQ?si=b7MiuQBfPsDRrOil"
             )
         )
         piesnyAll.add(
