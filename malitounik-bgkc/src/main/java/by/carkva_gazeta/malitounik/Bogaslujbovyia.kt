@@ -1540,53 +1540,40 @@ fun Bogaslujbovyia(
                                     if (fontGestureValue != fontSize) fontGestureBakcVisable = true
                                 }
                             }, text = viewModel.htmlText, title = title, fontSize = fontSize.sp, isLiturgia = isLiturgia && isLiturgia(data), searchText = if (viewModel.searchText || viewModel.isPaused || viewModel.isSpeaking) viewModel.searchTextResult else AnnotatedString(""), scrollState = viewModel.scrollState, navigateTo = { navigate ->
-                        navigateTo(navigate, false)
-                    }, textLayoutResult = { layout ->
-                        textLayout = layout
-                    }, isDialogListinner = { dialog, chastka ->
-                        when (dialog) {
-                            DialogListinner.DIALOGQRCODE.name -> {
-                                dialogQrCode = true
-                            }
+                            navigateTo(navigate, false)
+                        }, textLayoutResult = { layout ->
+                            textLayout = layout
+                        }, isDialogListinner = { dialog, chastka ->
+                            when (dialog) {
+                                DialogListinner.DIALOGQRCODE.name -> {
+                                    dialogQrCode = true
+                                }
 
-                            DialogListinner.DIALOGSZTOHOVAHA.name -> {
-                                dialogSztoHovahaVisable = true
-                            }
+                                DialogListinner.DIALOGSZTOHOVAHA.name -> {
+                                    dialogSztoHovahaVisable = true
+                                }
 
-                            DialogListinner.DIALOGLITURGIA.name -> {
-                                chast = chastka
-                                dialogLiturgia = true
+                                DialogListinner.DIALOGLITURGIA.name -> {
+                                    chast = chastka
+                                    dialogLiturgia = true
+                                }
                             }
-                        }
-                    })
+                        })
                 } else {
-                    if (Settings.dzenNoch) {
-                        var text by remember { mutableStateOf(AnnotatedString.fromHtml(viewModel.htmlText.replace("#d00505", "#ff6666", true))) }
+                    LaunchedEffect(Unit) {
+                        var text by mutableStateOf(AnnotatedString.fromHtml(if (Settings.dzenNoch) viewModel.htmlText.replace("#d00505", "#ff6666", true) else viewModel.htmlText))
                         textFieldState.setAnnotatedString(text)
-                        selectedText = if (!textFieldState.selection.collapsed) textFieldState.text.substring(textFieldState.selection.start, textFieldState.selection.end)
-                        else ""
-                        BasicTextField(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = if (fullscreen) 10.dp else innerPadding.calculateBottomPadding().plus(10.dp)),
-                            state = textFieldState,
-                            readOnly = true,
-                            textStyle = TextStyle(color = MaterialTheme.colorScheme.secondary, fontSize = fontSize.sp, fontFamily = displayFontFamily, letterSpacing = TextUnit(0.5f, TextUnitType.Sp)),
-                        )
-                    } else {
-                        var text by remember { mutableStateOf(AnnotatedString.fromHtml(viewModel.htmlText)) }
-                        textFieldState.setAnnotatedString(text)
-                        selectedText = if (!textFieldState.selection.collapsed) textFieldState.text.substring(textFieldState.selection.start, textFieldState.selection.end)
-                        else ""
-                        BasicTextField(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = if (fullscreen) 10.dp else innerPadding.calculateBottomPadding().plus(10.dp)),
-                            state = textFieldState,
-                            readOnly = true,
-                            textStyle = TextStyle(color = MaterialTheme.colorScheme.secondary, fontSize = fontSize.sp, fontFamily = displayFontFamily, letterSpacing = TextUnit(0.5f, TextUnitType.Sp)),
-                        )
                     }
+                    selectedText = if (!textFieldState.selection.collapsed) textFieldState.text.substring(textFieldState.selection.start, textFieldState.selection.end)
+                    else ""
+                    BasicTextField(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = innerPadding.calculateTopPadding().plus(10.dp), bottom = if (fullscreen) 10.dp else innerPadding.calculateBottomPadding().plus(10.dp)),
+                        state = textFieldState,
+                        readOnly = true,
+                        textStyle = TextStyle(color = MaterialTheme.colorScheme.secondary, fontSize = fontSize.sp, fontFamily = displayFontFamily, letterSpacing = TextUnit(0.5f, TextUnitType.Sp)),
+                    )
                 }
                 if (viewModel.scrollState.lastScrolledForward && !viewModel.scrollState.canScrollForward) {
                     viewModel.autoScroll(title, false)
