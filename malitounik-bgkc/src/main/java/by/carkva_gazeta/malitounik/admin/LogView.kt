@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -32,7 +33,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import by.carkva_gazeta.malitounik.MainActivity
 import by.carkva_gazeta.malitounik.R
 import by.carkva_gazeta.malitounik.Settings
-import by.carkva_gazeta.malitounik.views.HtmlText
 
 @Composable
 fun DialogLogProgramy(
@@ -72,16 +72,16 @@ fun DialogLogProgramy(
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), progress = {
                                 (viewModel.itemListCount / viewModel.fullListCount).coerceIn(0f, 1f)
                             })
-                            HtmlText(
+                            Text(
                                 modifier = Modifier.clickable {
                                     Settings.vibrate()
                                     viewModel.checkFiles(context)
-                                }, text = viewModel.logViewText, fontSize = Settings.fontInterface.sp, color = MaterialTheme.colorScheme.secondary
+                                }, text = viewModel.logViewText, fontSize = Settings.fontInterface.sp, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
 
                         else -> {
-                            HtmlText(
+                            Text(
                                 modifier = Modifier.clickable {
                                     Settings.vibrate()
                                     viewModel.checkFiles(context)

@@ -46,11 +46,12 @@ class LogViewModel : ViewModel() {
         isUpdateLog = true
         log.clear()
         viewModelScope.launch {
-            isLogJob = true
             val list = Malitounik.referens.child("/admin").list(1000).await()
             fullListCount = 0F
             itemListCount = 0F
             runPrefixes(list, true)
+            isUpdateLog = false
+            isLogJob = true
             val localFile = File("${context.filesDir}/cache/cache.txt")
             Malitounik.referens.child("/admin/log.txt").getFile(localFile).await()
             var log = ""
@@ -61,7 +62,6 @@ class LogViewModel : ViewModel() {
                 logViewText = context.getString(R.string.admin_upload_log_contine)
             }
             isLogJob = false
-            isUpdateLog = false
         }
     }
 
