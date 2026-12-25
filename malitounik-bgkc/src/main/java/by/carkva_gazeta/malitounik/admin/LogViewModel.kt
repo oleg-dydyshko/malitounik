@@ -1,4 +1,4 @@
-package by.carkva_gazeta.malitounik
+package by.carkva_gazeta.malitounik.admin
 
 import android.content.Context
 import android.content.Intent
@@ -6,11 +6,15 @@ import android.net.Uri
 import android.os.Environment
 import android.util.Base64
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import by.carkva_gazeta.malitounik.Malitounik
+import by.carkva_gazeta.malitounik.R
+import by.carkva_gazeta.malitounik.Settings
 import by.carkva_gazeta.malitounik.views.openAssetsResources
 import com.google.firebase.storage.ListResult
 import kotlinx.coroutines.CoroutineScope
@@ -27,18 +31,26 @@ import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-class LogView : ViewModel() {
+class LogViewModel : ViewModel() {
     private var log = ArrayList<String>()
     private var isDistroy = false
     var logViewText by mutableStateOf("")
     var isLogJob by mutableStateOf(false)
+    var isUpdateLog by mutableStateOf(false)
+    var fullListCount by mutableFloatStateOf(0F)
+    var itemListCount by mutableFloatStateOf(0F)
 
     fun upDateLog(context: Context) {
         if (isLogJob) return
         isDistroy = false
+        isUpdateLog = true
         log.clear()
         viewModelScope.launch {
             isLogJob = true
+            val list = Malitounik.referens.child("/admin").list(1000).await()
+            fullListCount = 0F
+            itemListCount = 0F
+            runPrefixes(list, true)
             val localFile = File("${context.filesDir}/cache/cache.txt")
             Malitounik.referens.child("/admin/log.txt").getFile(localFile).await()
             var log = ""
@@ -49,6 +61,7 @@ class LogView : ViewModel() {
                 logViewText = context.getString(R.string.admin_upload_log_contine)
             }
             isLogJob = false
+            isUpdateLog = false
         }
     }
 
@@ -93,21 +106,22 @@ class LogView : ViewModel() {
         return log
     }
 
-    private suspend fun runPrefixes(list: ListResult) {
+    private suspend fun runPrefixes(list: ListResult, isCheckCount: Boolean = false) {
         list.prefixes.forEach {
             if (isDistroy) return@forEach
             if (it.name != "piasochnica") {
                 val list2 = it.list(1000).await()
-                runPrefixes(list2)
-                runItems(list2)
+                runPrefixes(list2, isCheckCount)
+                runItems(list2, isCheckCount)
             }
         }
     }
 
-    private suspend fun runItems(list: ListResult) {
+    private suspend fun runItems(list: ListResult, isCheckCount: Boolean = false) {
         list.items.forEach { storageReference ->
             if (isDistroy) return@forEach
-            addItems(storageReference.path, storageReference.name)
+            if (isCheckCount) fullListCount++
+            else addItems(storageReference.path, storageReference.name)
         }
     }
 
@@ -140,7 +154,9 @@ class LogView : ViewModel() {
         if (md5Sum != md5sumLocalFile) {
             log.add(path)
         }
-        logViewText = path
+        itemListCount++
+        val t2 = path.lastIndexOf("/")
+        logViewText = path.substring(t2 + 1)
     }
 
     fun createAndSentFile(context: Context) {

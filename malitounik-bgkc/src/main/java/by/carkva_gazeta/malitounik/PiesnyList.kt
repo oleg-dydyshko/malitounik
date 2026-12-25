@@ -279,7 +279,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_noczka_cichaja_zarysta.html", "Ночка цiхая, зарыста"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_noczka_cichaja_zarysta.html", "Ночка цiхая, зарыста", "https://youtu.be/g-y9CrCgH5w?t=2006&si=RCwz99zNvWbTqg8J"
             )
         )
         piesnyAll.add(
@@ -314,7 +314,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_cichaja_nocz_arsiennieva.html", "Ціхая ноч (пер.Н.Арсеньневай)"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_cichaja_nocz_arsiennieva.html", "Ціхая ноч (пер.Н.Арсеньневай)", "https://youtu.be/sngp5u6szBY?si=lkB7h3sOCCVj24FM"
             )
         )
         piesnyAll.add(
@@ -443,6 +443,11 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         piesnyAll.add(
             PiesnyListItem(
                 Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_ojcza_nasz_mahutny.html", "Ойча наш магутны", "https://www.facebook.com/share/v/19KYnCxJxw"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_cichaja_nocz_betlejemskaja.html", "Ціхая ноч Бэтлеемская", "https://youtu.be/NARc0jdZtrI?si=0cFPvL5tbxTnIKG4"
             )
         )
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_0.html", "Ён паўсюль"))

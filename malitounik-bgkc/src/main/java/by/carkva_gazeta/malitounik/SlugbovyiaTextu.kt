@@ -2010,11 +2010,6 @@ class SlugbovyiaTextu {
         )
         datMinALL.add(
             SlugbovyiaTextuData(
-                363, "20 тысячаў мучанікаў Нікамедыйскіх", "bogashlugbovya/mm_28_12_pasviaccie_rastva_20000_muczanikau_nikamiedyjskich_liturhija.html", LITURHIJA
-            )
-        )
-        datMinALL.add(
-            SlugbovyiaTextuData(
                 306, "Сьвятых бескарысьлівых лекараў і цудатворцаў Кузьмы і Дзям’яна", "bogashlugbovya/mm_01_11_bieskaryslivych_lekarau_kuzmy_dziamjana_viaczernia.html", VIACZERNIA
             )
         )
@@ -2317,6 +2312,21 @@ class SlugbovyiaTextu {
         datMinALL.add(
             SlugbovyiaTextuData(
                 45, "Сьвятога і роўнага апосталам Кірылы Філосафа, настаўніка славянаў", "bogashlugbovya/mm_14_02_kiryly_filosafa_liturhija.html", LITURHIJA
+            )
+        )
+        datMinALL.add(
+            SlugbovyiaTextuData(
+                357, "Перадсьвяцьце нараджэньня Госпада нашага Ісуса Хрыста. Вялікамучаніцы Анастасьсі", "bogashlugbovya/mm_22_12_pieradsviaccia_rastva_vialikamuczanicy_anastassi_viaczernia.html", VIACZERNIA
+            )
+        )
+        datMinALL.add(
+            SlugbovyiaTextuData(
+                363, "Пасьвяцьце нараджэньня Госпада нашага Ісуса Хрыста. 20 тысячаў мучанікаў, спаленых у Нікамедыі", "bogashlugbovya/mm_28_12_pasviaccie_rastva_20000_muczanikau_z_nikamiedyi_viaczernia.html", VIACZERNIA
+            )
+        )
+        datMinALL.add(
+            SlugbovyiaTextuData(
+                363, "Пасьвяцьце нараджэньня Госпада нашага Ісуса Хрыста. 20 тысячаў мучанікаў, спаленых у Нікамедыі", "bogashlugbovya/mm_28_12_pasviaccie_rastva_20000_muczanikau_z_nikamiedyi_liturhija.html", LITURHIJA
             )
         )
         datMinALL.add(SlugbovyiaTextuData(69, "40 мучанікаў Себастыйскіх", "bogashlugbovya/mm_09_03_40_muczanikau_siebastyjskich_viaczernia.html", VIACZERNIA))
