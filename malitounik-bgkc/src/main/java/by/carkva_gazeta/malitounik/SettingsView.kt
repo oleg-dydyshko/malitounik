@@ -62,6 +62,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -413,7 +414,14 @@ fun SettingsView(navController: NavHostController, viewModel: SearchBibleViewMod
             Text(
                 modifier = Modifier.padding(top = 10.dp), text = stringResource(R.string.settengs_font_size_app), fontStyle = FontStyle.Italic, fontSize = (Settings.fontInterface - 2).sp, lineHeight = ((Settings.fontInterface - 2) * 1.15f).sp, color = MaterialTheme.colorScheme.secondary
             )
-            Slider(state = rememberSliderState(value = fontSizeInterface, trackRange = 18f..26f), onValueChange = {
+            val sliderState = rememberSliderState(
+                value = fontSizeInterface,
+                trackRange = 18f..26f
+            )
+            LaunchedEffect(fontSizeInterface) {
+                sliderState.value = fontSizeInterface
+            }
+            Slider(state = sliderState, onValueChange = {
                 k.edit {
                     putFloat("fontSizeInterface", it)
                 }

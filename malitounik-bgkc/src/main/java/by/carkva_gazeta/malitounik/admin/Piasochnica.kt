@@ -61,6 +61,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -1091,6 +1092,13 @@ fun Piasochnica(
                         showDropdown = false
                     }
                 ) {
+                    val sliderState = rememberSliderState(
+                        value = fontSize,
+                        trackRange = 18f..58f
+                    )
+                    LaunchedEffect(fontSize) {
+                        sliderState.value = fontSize
+                    }
                     Column {
                         Text(
                             stringResource(R.string.menu_font_size_app),
@@ -1100,10 +1108,7 @@ fun Piasochnica(
                             color = MaterialTheme.colorScheme.secondary,
                             fontSize = Settings.fontInterface.sp
                         )
-                        Slider(state = rememberSliderState(
-                            value = fontSize,
-                            trackRange = 18f..58f
-                        ), onValueChange = {
+                        Slider(state = sliderState, onValueChange = {
                             k.edit {
                                 putFloat("font_biblia", it)
                             }

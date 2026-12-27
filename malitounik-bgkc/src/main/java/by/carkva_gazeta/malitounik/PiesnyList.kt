@@ -455,6 +455,26 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
                 Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_u_betlejeme_sionnia_navina.html", "У Бэтлееме сёньня навіна", "https://youtu.be/MvplU-k-Rqg?si=ckbkslqSQHWS5zVh"
             )
         )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_dzie_maje_chrystos_naradzicca.html", "Дзе мае Хрыстос нарадзіцца", "https://www.facebook.com/reel/2704000259953329"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_a_chto_chto_mikalaja_lubic.html", "А хто, хто Мікалая любіць", "https://www.facebook.com/reel/2381664672691516"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_mikalaj_ty_da_nas_zavitaj.html", "Мікалай, ты да нас завітай"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_piesnia_davida.html", "Песьня Давіда", "https://vk.ru/audio-17957401_209779092_7698350339398d7842"
+            )
+        )
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_0.html", "Ён паўсюль"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_2.html", "Ісус нам дае збаўленьне"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_3.html", "Айцец наш і наш Валадар"))
@@ -560,7 +580,6 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
                 Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_41.html", "Песьню славы засьпявайма"
             )
         )
-        piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_42.html", "Песьня Давіда"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_43.html", "Песьня вячэрняя"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_44.html", "Песьня пілігрыма"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_45.html", "Песьня ранішняя"))

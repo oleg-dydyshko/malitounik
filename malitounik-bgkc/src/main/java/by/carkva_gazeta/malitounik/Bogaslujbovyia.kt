@@ -1411,6 +1411,13 @@ fun Bogaslujbovyia(
             ) {
                 if (!iskniga) {
                     if (showDropdown) {
+                        val sliderState = rememberSliderState(
+                            value = fontSize,
+                            trackRange = 18f..58f
+                        )
+                        LaunchedEffect(fontSize) {
+                            sliderState.value = fontSize
+                        }
                         ModalBottomSheet(
                             sheetState = rememberBottomSheetState(SheetValue.Hidden), scrimColor = Color.Transparent, containerColor = MaterialTheme.colorScheme.surfaceContainer, properties = ModalBottomSheetProperties(isAppearanceLightStatusBars = false, isAppearanceLightNavigationBars = false), onDismissRequest = {
                                 showDropdown = false
@@ -1421,9 +1428,7 @@ fun Bogaslujbovyia(
                                     stringResource(R.string.menu_font_size_app), modifier = Modifier.padding(start = 10.dp), fontStyle = FontStyle.Italic, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.secondary, fontSize = Settings.fontInterface.sp
                                 )
                                 Slider(
-                                    state = rememberSliderState(
-                                        value = fontSize, trackRange = 18f..58f
-                                    ), onValueChange = {
+                                    state = sliderState, onValueChange = {
                                         k.edit {
                                             putFloat("font_biblia", it)
                                         }

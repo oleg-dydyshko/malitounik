@@ -1504,10 +1504,17 @@ fun CytanniList(
                         }
                     }
                     if (menuPosition == 1) {
+                        val sliderState = rememberSliderState(
+                            value = fontSize,
+                            trackRange = 18f..58f
+                        )
+                        LaunchedEffect(fontSize) {
+                            sliderState.value = fontSize
+                        }
                         Text(
                             stringResource(R.string.menu_font_size_app), modifier = Modifier.padding(start = 10.dp, top = 10.dp), fontStyle = FontStyle.Italic, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.secondary, fontSize = Settings.fontInterface.sp
                         )
-                        Slider(state = rememberSliderState(value = fontSize, trackRange = 18f..58f), onValueChange = {
+                        Slider(state = sliderState, onValueChange = {
                             k.edit {
                                 putFloat("font_biblia", it)
                             }
