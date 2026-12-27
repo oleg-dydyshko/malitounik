@@ -59,7 +59,6 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -961,16 +960,14 @@ fun Piasochnica(
     var dialogCrateUrl by remember { mutableStateOf(false) }
     var dialogUrl by remember { mutableStateOf("") }
     if (dialogCrateUrl) {
-        DialogCrateURL(setURL = { url ->
+        DialogCrateURL(dialogUrl, setURL = { url ->
             startEditPosition = editText.selectionStart
             endEditPosition = editText.selectionEnd
             if (viewModel.isHTML) {
                 val text = editText.text
                 val subtext = text.getSpans(startEditPosition, endEditPosition, URLSpan::class.java)
                 subtext.forEach {
-                    if (it.url.contains(dialogUrl)) {
-                        text.removeSpan(url)
-                    }
+                    text.removeSpan(it)
                 }
                 text.setSpan(URLSpan(url), startEditPosition, endEditPosition, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             } else {
@@ -1086,7 +1083,7 @@ fun Piasochnica(
         bottomBar = {
             if (showDropdown) {
                 ModalBottomSheet(
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberBottomSheetState(SheetValue.Hidden),
                     scrimColor = Color.Transparent,
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     properties = ModalBottomSheetProperties(isAppearanceLightStatusBars = false, isAppearanceLightNavigationBars = false),
@@ -1381,11 +1378,11 @@ fun Piasochnica(
 
 @Composable
 fun DialogCrateURL(
-    setURL: (String) -> Unit, onDismiss: () -> Unit
+    url: String, setURL: (String) -> Unit, onDismiss: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
     var textFieldLoaded by remember { mutableStateOf(false) }
-    var textFieldValueState by remember { mutableStateOf("") }
+    var textFieldValueState by remember { mutableStateOf(url) }
     Dialog(onDismissRequest = { onDismiss() }) {
         Card(
             modifier = Modifier
