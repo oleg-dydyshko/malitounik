@@ -462,12 +462,17 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_a_chto_chto_mikalaja_lubic.html", "А хто, хто Мікалая любіць", "https://www.facebook.com/reel/2381664672691516"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_mikalaj_ty_da_nas_zavitaj.html", "Мікалай, ты да нас завітай"
             )
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_PRASLAULENNIA, "pesny/piesni_prasl_mikalaj_ty_da_nas_zavitaj.html", "Мікалай, ты да нас завітай"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_a_chto_chto_mikalaja_lubic.html", "А хто, хто Мікалая любіць", "https://www.facebook.com/reel/2381664672691516"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_zavitaj_slauny_mikalaj.html", "Завітай, слаўны Мікалай!", "https://youtu.be/6LEQURGigac?si=VGWh_ubeXuTB-wk"
             )
         )
         piesnyAll.add(
