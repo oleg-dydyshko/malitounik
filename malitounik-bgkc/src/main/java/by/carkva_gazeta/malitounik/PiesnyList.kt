@@ -229,7 +229,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_zorka_zazziala_avemaria.html", "Ave Maria (Зорка зазьзяла)"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_zorka_zazziala_avemaria.html", "Ave Maria (Зорка зазьзяла)", "https://on.soundcloud.com/r7Dhz6wRrsjYGZHxYx"
             )
         )
         piesnyAll.add(
@@ -254,7 +254,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_zazziala_zoraczka_nad_betlejemam.html", "Зазьзяла зорачка над Бэтлеемам", "https://on.soundcloud.com/umHKLOx9hDlwgqczfs"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_zazziala_zoraczka_nad_betlejemam.html", "Зазьзяла зорачка над Бэтлеемам", "https://on.soundcloud.com/U0E8VordmdL8XkpBQP"
             )
         )
         piesnyAll.add(
@@ -264,7 +264,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_na_szlachu_u_betlejem.html", "На шляху ў Бэтлеем"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_na_szlachu_u_betlejem.html", "На шляху ў Бэтлеем", "https://vk.ru/audio-17957401_181360895_9fe941cfbb8b4b9b31"
             )
         )
         piesnyAll.add(
@@ -284,7 +284,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_noczczu_sviatoj.html", "Ноччу сьвятой"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_noczczu_sviatoj.html", "Ноччу сьвятой", "https://vk.ru/audio164641311_456239100_8d5f0211acb2c629b0"
             )
         )
         piesnyAll.add(
@@ -417,7 +417,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         )
         piesnyAll.add(
             PiesnyListItem(
-                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_na_kalady.html", "На Каляды"
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_na_kalady.html", "На Каляды", "https://vk.ru/audio153182791_456240067_be96632fddc124b6c2"
             )
         )
         piesnyAll.add(
@@ -448,6 +448,11 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         piesnyAll.add(
             PiesnyListItem(
                 Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_cichaja_nocz_betlejemskaja.html", "Ціхая ноч Бэтлеемская", "https://youtu.be/NARc0jdZtrI?si=0cFPvL5tbxTnIKG4"
+            )
+        )
+        piesnyAll.add(
+            PiesnyListItem(
+                Settings.PIESNY_KALIADNYIA, "pesny/piesni_kalady_u_betlejeme_sionnia_navina.html", "У Бэтлееме сёньня навіна", "https://youtu.be/MvplU-k-Rqg?si=ckbkslqSQHWS5zVh"
             )
         )
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_0.html", "Ён паўсюль"))
