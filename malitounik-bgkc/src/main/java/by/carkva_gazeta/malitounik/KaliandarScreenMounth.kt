@@ -313,8 +313,6 @@ fun KaliandarScreenMounth(setPageCaliandar: (Int) -> Unit) {
                             }
                             when (day) {
                                 "start" -> {
-                                    val fon = if (e == 1) BezPosta
-                                    else Divider
                                     val clickPos = calPas - (doDay - ii) - 1
                                     Text(
                                         text = oldDay.toString(),
@@ -326,7 +324,7 @@ fun KaliandarScreenMounth(setPageCaliandar: (Int) -> Unit) {
                                                 setPageCaliandar(clickPos)
                                             }
                                             .padding(end = 1.dp, bottom = 1.dp)
-                                            .background(fon)
+                                            .background(Divider)
                                             .padding(6.dp),
                                         textAlign = TextAlign.Center,
                                         color = SecondaryText,
@@ -335,8 +333,6 @@ fun KaliandarScreenMounth(setPageCaliandar: (Int) -> Unit) {
                                 }
 
                                 "end" -> {
-                                    val fon = if (Settings.data[calPas + i - 1][0].toInt() == Calendar.SUNDAY) BezPosta
-                                    else Divider
                                     val clickPos = calPas + i - 1
                                     Text(
                                         text = newDay.toString(),
@@ -348,7 +344,7 @@ fun KaliandarScreenMounth(setPageCaliandar: (Int) -> Unit) {
                                                 setPageCaliandar(clickPos)
                                             }
                                             .padding(end = 1.dp, bottom = 1.dp)
-                                            .background(fon)
+                                            .background(Divider)
                                             .padding(6.dp),
                                         textAlign = TextAlign.Center,
                                         color = SecondaryText,

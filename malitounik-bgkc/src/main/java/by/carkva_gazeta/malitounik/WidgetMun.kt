@@ -281,13 +281,11 @@ fun CalendarMun(context: Context) {
                         }
                         when (day) {
                             "start" -> {
-                                val fon = if (e == 1) BezPosta
-                                else Divider
                                 Column(
                                     modifier = GlanceModifier
                                         .fillMaxHeight()
                                         .defaultWeight()
-                                        .background(fon),
+                                        .background(Divider),
                                     verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(

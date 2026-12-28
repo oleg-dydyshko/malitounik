@@ -165,7 +165,12 @@ object Settings {
     var dzenNoch by mutableStateOf(false)
 
     fun dataCaliandar() {
-        if (data.isEmpty()) {
+        var yearFullDays = 0
+        for (year in GET_CALIANDAR_YEAR_MIN..GET_CALIANDAR_YEAR_MAX) {
+            val c = GregorianCalendar(year, Calendar.JANUARY, 1)
+            yearFullDays += if (c.isLeapYear(year)) 366 else 365
+        }
+        if (data.size != yearFullDays) {
             val gson = Gson()
             val type = TypeToken.getParameterized(
                 ArrayList::class.java, TypeToken.getParameterized(
@@ -178,9 +183,8 @@ object Settings {
             val builder = reader.use {
                 it.readText()
             }
-            if (data.isEmpty()) {
-                data.addAll(gson.fromJson(builder, type))
-            }
+            data.clear()
+            data.addAll(gson.fromJson(builder, type))
         }
         if (caliandarPosition == -1) {
             findCaliandarPosition()
