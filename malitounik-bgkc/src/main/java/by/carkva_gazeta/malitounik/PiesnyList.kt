@@ -634,7 +634,7 @@ fun PiesnyList(navController: NavHostController, piesny: String, innerPadding: P
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_70.html", "Цябе, Бога, хвалім"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_71.html", "Мой Госпад, мой Збаўца"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_72.html", "Крыжовы шлях"))
-        piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_73.html", "Аднаві маю надзею"))
+        piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_73.html", "Аднаві маю надзею", "https://youtu.be/jJ1Ng3XOxcs?si=wBMzyJkptLlRyAwx"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_74.html", "Праслаўляйце Пана Бога"))
         piesnyAll.add(PiesnyListItem(Settings.PIESNY_PRASLAULENNIA, "pesny/pesny_prasl_75.html", "Радуйся і слаў Яго"))
         piesnyAll.add(
