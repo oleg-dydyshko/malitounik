@@ -504,7 +504,7 @@ fun KaliandarScreen(
                 )
             }
         }
-        Spacer(Modifier.padding(bottom = innerPadding.calculateBottomPadding() + if (k.getBoolean("isInstallApp", false)) 60.dp else 0.dp))
+        Spacer(Modifier.padding(bottom = innerPadding.calculateBottomPadding() + if (k.getBoolean("isInstallApp", false)) 110.dp else 50.dp))
     }
 }
 
